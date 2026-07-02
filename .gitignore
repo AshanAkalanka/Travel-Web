@@ -102,20 +102,12 @@ dist
 # FuseBox cache
 .fusebox/
 
-# DynamoDB Local files
-.dynamodb/
-
 # TernJS port file
 .tern-port
-
-# macOS
-.DS_Store
 
 # IDEs and Editors
 .idea/
 .vscode/
-*.swp
-*.swo
 
 # Assets
 assets/
