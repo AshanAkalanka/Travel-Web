@@ -1,70 +1,102 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import useAuth from "../context/useAuth";
+import BrandLogo from "./BrandLogo";
+import MaterialIcon from "./MaterialIcon";
 
 const Navbar = () => {
     const { userInfo, logout } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
-    const location = useLocation();
-    const isHome = location.pathname === "/";
 
-    useEffect(() => {
-        setMenuOpen(false);
-    }, [location.pathname]);
+    const closeMenu = () => setMenuOpen(false);
+    const navClass = ({ isActive }) => `site-nav-link${isActive ? " site-nav-link-active" : ""}`;
+
+    const handleLogout = () => {
+        closeMenu();
+        logout();
+    };
 
     return (
-        <nav className={`navbar ${isHome ? "navbar-home" : ""}`}>
-            <div className="container nav-content">
-                <div className="nav-brand-row">
-                    <Link to="/" className="logo-block">
+        <nav className="navbar site-navbar" aria-label="Main navigation">
+            <div className="site-nav-shell">
+                <Link to="/" className="site-nav-brand" onClick={closeMenu} aria-label="TravelGo home">
+                    <BrandLogo className="site-nav-logo-mark" />
+                    <span className="site-nav-brand-copy">
                         <strong>TravelGo</strong>
-                    </Link>
-                    <button
-                        className="menu-toggle"
-                        type="button"
-                        onClick={() => setMenuOpen((current) => !current)}
-                        aria-label="Toggle menu"
-                    >
-                        <span />
-                        <span />
-                        <span />
-                    </button>
-                </div>
+                        <small>Discover your world</small>
+                    </span>
+                </Link>
 
-                <div className={`nav-links ${menuOpen ? "nav-links-open" : ""}`}>
-                    <Link className="nav-link" to="/">Home</Link>
-                    <Link className="nav-link" to="/locations">Locations</Link>
-                    <Link className="nav-link" to="/tours">Tours</Link>
+                <button
+                    className={`menu-toggle site-menu-toggle${menuOpen ? " is-open" : ""}`}
+                    type="button"
+                    onClick={() => setMenuOpen((current) => !current)}
+                    aria-label={menuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={menuOpen}
+                    aria-controls="site-navigation-menu"
+                >
+                    <span />
+                    <span />
+                    <span />
+                </button>
 
-                    {userInfo ? (
-                        <>
-                            {userInfo.role !== 'admin' && (
-                                <Link className="nav-link" to="/wishlist">Wishlist</Link>
-                            )}
-                            {userInfo.role !== 'admin' && (
-                                <Link className="nav-link" to="/my-bookings">My Bookings</Link>
-                            )}
-                            {userInfo.role === "admin" && (
-                                <Link className="nav-link" to="/admin">Admin</Link>
-                            )}
-                            <Link className="nav-link nav-profile-chip" to="/profile">
-                                {userInfo.profileImage ? (
-                                    <img src={userInfo.profileImage} alt={userInfo.name} className="nav-avatar" />
-                                ) : (
-                                    <span className="nav-avatar nav-avatar-fallback">
-                                        {userInfo.name?.charAt(0)?.toUpperCase() || "U"}
-                                    </span>
+                <div id="site-navigation-menu" className={`site-nav-menu${menuOpen ? " is-open" : ""}`}>
+                    <div className="site-nav-primary">
+                        <NavLink className={navClass} to="/" onClick={closeMenu}>Home</NavLink>
+                        <NavLink className={navClass} to="/locations" onClick={closeMenu}>Locations</NavLink>
+                        <NavLink className={navClass} to="/tours" onClick={closeMenu}>Tours</NavLink>
+                        <NavLink className={navClass} to="/hotels" onClick={closeMenu}>Hotels</NavLink>
+                        <NavLink className={navClass} to="/about" onClick={closeMenu}>About</NavLink>
+                    </div>
+
+                    <div className="site-nav-actions">
+                        {userInfo ? (
+                            <>
+                                {userInfo.role !== "admin" && (
+                                    <NavLink className="site-nav-icon-link" to="/wishlist" onClick={closeMenu} aria-label="Wishlist">
+                                        <MaterialIcon name="favorite" filled />
+                                        <span>Wishlist</span>
+                                    </NavLink>
                                 )}
-                                <span>{userInfo.name}</span>
-                            </Link>
-                            <button className="btn small" onClick={logout}>Logout</button>
-                        </>
-                    ) : (
-                        <>
-                            <Link className="nav-link" to="/login">Login</Link>
-                            <Link to="/register" className="btn small">Sign Up</Link>
-                        </>
-                    )}
+                                {userInfo.role !== "admin" && (
+                                    <NavLink className="site-nav-icon-link" to="/my-bookings" onClick={closeMenu} aria-label="My bookings">
+                                        <MaterialIcon name="calendar_month" />
+                                        <span>Bookings</span>
+                                    </NavLink>
+                                )}
+                                {userInfo.role === "admin" && (
+                                    <NavLink className="site-nav-icon-link" to="/admin" onClick={closeMenu}>
+                                        <MaterialIcon name="dashboard" />
+                                        <span>Admin</span>
+                                    </NavLink>
+                                )}
+                                <NavLink className="site-nav-profile" to="/profile" onClick={closeMenu}>
+                                    {userInfo.profileImage ? (
+                                        <img src={userInfo.profileImage} alt="" className="site-nav-avatar" />
+                                    ) : (
+                                        <span className="site-nav-avatar site-nav-avatar-fallback" aria-hidden="true">
+                                            {userInfo.name?.charAt(0)?.toUpperCase() || "U"}
+                                        </span>
+                                    )}
+                                    <span className="site-nav-profile-copy">
+                                        <small>My account</small>
+                                        <strong>{userInfo.name}</strong>
+                                    </span>
+                                </NavLink>
+                                <button className="site-nav-logout" type="button" onClick={handleLogout} aria-label="Logout">
+                                    <MaterialIcon name="logout" />
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <NavLink className="site-nav-login" to="/login" onClick={closeMenu}>Log in</NavLink>
+                                <NavLink className="site-nav-signup" to="/register" onClick={closeMenu}>
+                                    Create account
+                                    <MaterialIcon name="arrow_forward" />
+                                </NavLink>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
         </nav>

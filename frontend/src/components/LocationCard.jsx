@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import useAuth from "../context/useAuth";
 import api from "../api/axios";
+import MaterialIcon from "./MaterialIcon";
 
 const LocationCard = ({ location }) => {
     const { userInfo, setUserInfo } = useAuth();
@@ -26,9 +27,9 @@ const LocationCard = ({ location }) => {
                     type="button"
                     className={`loc-fav-btn ${isFavorite ? "loc-fav-btn-active" : ""}`}
                     onClick={(e) => { e.preventDefault(); handleFavorite(); }}
-                    aria-label="Toggle favorite"
-                >
-                    ♥
+                aria-label="Toggle favorite"
+            >
+                    <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} />
                 </button>
             </div>
         </Link>

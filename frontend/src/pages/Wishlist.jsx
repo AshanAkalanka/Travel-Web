@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import LocationCard from "../components/LocationCard";
@@ -7,14 +7,13 @@ import TourCard from "../components/TourCard";
 const Wishlist = () => {
     const [favorites, setFavorites] = useState({ locations: [], tours: [] });
 
-    const fetchFavorites = useCallback(async () => {
-        const { data } = await api.get("/users/favorites");
-        setFavorites(data);
-    }, []);
-
     useEffect(() => {
-        fetchFavorites();
-    }, [fetchFavorites]);
+        let active = true;
+        api.get("/users/favorites").then(({ data }) => {
+            if (active) setFavorites(data);
+        });
+        return () => { active = false; };
+    }, []);
 
     const empty = !favorites.locations.length && !favorites.tours.length;
 

@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../api/axios";
+import AdminShell, { AdminIcon } from "../../components/AdminShell";
+import MaterialIcon from "../../components/MaterialIcon";
 
 const ManageUsers = () => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [roleFilter, setRoleFilter] = useState("all");
+    const [deletingId, setDeletingId] = useState(null);
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -20,45 +25,80 @@ const ManageUsers = () => {
     }, [fetchUsers]);
 
     const deleteUser = async (id) => {
-        await api.delete(`/users/${id}`);
-        await fetchUsers();
+        if (!window.confirm("Permanently delete this user account?")) return;
+        setDeletingId(id);
+        try {
+            await api.delete(`/users/${id}`);
+            await fetchUsers();
+        } finally {
+            setDeletingId(null);
+        }
     };
 
+    const filteredUsers = users.filter((user) => {
+        const matchesSearch = `${user.name} ${user.email}`.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesSearch && (roleFilter === "all" || user.role === roleFilter);
+    });
+
+    const adminCount = users.filter((user) => user.role === "admin").length;
+
     return (
-        <section className="section page-shell section-light">
-            <div className="container">
-                <div className="page-header">
-                    <span className="eyebrow page-eyebrow">Admin users</span>
-                    <h2>Manage Users</h2>
-                    <p className="page-copy">Review account roles and keep access under control.</p>
+        <AdminShell
+            eyebrow="Access management"
+            title="Users"
+            description="Review registered accounts and keep administrator access clearly visible."
+            actions={<span className="admin-header-count"><strong>{users.length}</strong> accounts</span>}
+        >
+            <div className="admin-user-metrics">
+                <article><span className="admin-user-metric-icon"><AdminIcon name="users" /></span><div><small>Total accounts</small><strong>{users.length}</strong></div></article>
+                <article><span className="admin-user-metric-icon admin-user-metric-admin"><AdminIcon name="shield" /></span><div><small>Administrators</small><strong>{adminCount}</strong></div></article>
+                <article><span className="admin-user-metric-icon admin-user-metric-traveler"><AdminIcon name="locations" /></span><div><small>Travelers</small><strong>{users.length - adminCount}</strong></div></article>
+            </div>
+
+            <section className="admin-panel admin-users-panel">
+                <div className="admin-panel-heading admin-users-heading">
+                    <div><span>Account directory</span><h2>Registered users</h2></div>
+                    <div className="admin-user-filters">
+                        <label className="admin-search-field">
+                            <MaterialIcon name="search" />
+                            <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search name or email..." />
+                        </label>
+                        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} aria-label="Filter users by role">
+                            <option value="all">All roles</option>
+                            <option value="user">Travelers</option>
+                            <option value="admin">Administrators</option>
+                        </select>
+                    </div>
                 </div>
-                <div className="grid-2 dashboard-grid">
-                    {users.map((user) => (
-                        <article className="card info-card-light" key={user._id}>
-                            <div className="card-body">
-                                <div className="card-topline">
-                                    <span className="pill">{user.role}</span>
-                                    <span className="muted-dark">{user.email}</span>
-                                </div>
-                                <h3>{user.name}</h3>
-                                <p className="muted-dark">Account access: {user.role === "admin" ? "Administrator" : "Traveler"}</p>
-                                <div className="spaced-top">
-                                    <button className="btn small danger" onClick={() => deleteUser(user._id)}>
-                                        Delete User
-                                    </button>
-                                </div>
+
+                <div className="admin-user-table">
+                    <div className="admin-user-table-head"><span>User</span><span>Role</span><span>Account access</span><span>Action</span></div>
+                    {filteredUsers.map((user) => (
+                        <article className="admin-user-row" key={user._id}>
+                            <div className="admin-user-identity">
+                                {user.profileImage ? <img src={user.profileImage} alt="" /> : <span>{user.name?.charAt(0)?.toUpperCase() || "U"}</span>}
+                                <div><strong>{user.name}</strong><small>{user.email}</small></div>
                             </div>
+                            <span className={`admin-role-badge admin-role-${user.role}`}><i /> {user.role === "admin" ? "Administrator" : "Traveler"}</span>
+                            <span className="admin-access-label"><AdminIcon name={user.role === "admin" ? "shield" : "users"} />{user.role === "admin" ? "Full management" : "Customer account"}</span>
+                            <button className="admin-delete-user" disabled={deletingId === user._id} onClick={() => deleteUser(user._id)}>
+                                <MaterialIcon name="delete" />
+                                {deletingId === user._id ? "Deleting..." : "Delete"}
+                            </button>
                         </article>
                     ))}
                 </div>
-                {!loading && users.length === 0 && (
-                    <div className="empty-state light-empty-state">
-                        <h3>No users found</h3>
-                        <p>Registered users will appear here once accounts are created.</p>
+
+                {loading && <div className="admin-list-state">Loading users...</div>}
+                {!loading && filteredUsers.length === 0 && (
+                    <div className="admin-list-state">
+                        <AdminIcon name="users" />
+                        <h3>No matching users</h3>
+                        <p>Try a different search or role filter.</p>
                     </div>
                 )}
-            </div>
-        </section>
+            </section>
+        </AdminShell>
     );
 };
 

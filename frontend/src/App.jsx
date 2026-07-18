@@ -1,13 +1,13 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import Home from "./pages/Home";
+import Home from "./pages/HomeModern";
 import Locations from "./pages/Locations";
 import LocationDetails from "./pages/LocationDetails";
 import Tours from "./pages/Tours";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import MyBookings from "./pages/MyBookings";
+import MyBookings from "./pages/MyBookingsHotels";
 import Profile from "./pages/Profile";
 import Wishlist from "./pages/Wishlist";
 import Contact from "./pages/Contact";
@@ -15,17 +15,27 @@ import Faq from "./pages/Faq";
 import About from "./pages/About";
 import TourDetails from "./pages/TourDetails";
 import Checkout from "./pages/Checkout";
+import Hotels from "./pages/Hotels";
+import HotelDetails from "./pages/HotelDetails";
+import HotelCheckout from "./pages/HotelCheckout";
 import Dashboard from "./pages/admin/Dashboard";
 import ManageLocations from "./pages/admin/ManageLocations";
 import ManageTours from "./pages/admin/ManageTours";
-import ManageBookings from "./pages/admin/ManageBookings";
+import ManageBookings from "./pages/admin/ManageAllBookings";
 import ManageUsers from "./pages/admin/ManageUsers";
+import ManageHotels from "./pages/admin/ManageHotels";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
+  const { pathname } = useLocation();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+
   return (
-      <div className="app-shell">
+      <div className={`app-shell${isAuthPage ? " app-shell-auth" : ""}`}>
+        <ScrollToTop />
         <Navbar />
         <main className="app-main">
           <Routes>
@@ -34,6 +44,8 @@ function App() {
             <Route path="/locations/:id" element={<LocationDetails />} />
             <Route path="/tours" element={<Tours />} />
             <Route path="/tours/:id" element={<TourDetails />} />
+            <Route path="/hotels" element={<Hotels />} />
+            <Route path="/hotels/:id" element={<HotelDetails />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/faq" element={<Faq />} />
@@ -57,6 +69,14 @@ function App() {
                 }
             />
 
+            <Route
+                path="/hotel-checkout/:id"
+                element={
+                  <ProtectedRoute>
+                    <HotelCheckout />
+                  </ProtectedRoute>
+                }
+            />
             <Route
                 path="/profile"
                 element={
@@ -99,6 +119,14 @@ function App() {
                 }
             />
             <Route
+                path="/admin/hotels"
+                element={
+                  <AdminRoute>
+                    <ManageHotels />
+                  </AdminRoute>
+                }
+            />
+            <Route
                 path="/admin/bookings"
                 element={
                   <AdminRoute>
@@ -116,7 +144,7 @@ function App() {
             />
           </Routes>
         </main>
-        <Footer />
+        {!isAuthPage && !isAdminPage && <Footer />}
       </div>
   );
 }

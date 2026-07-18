@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
+import AdminShell, { AdminIcon } from "../../components/AdminShell";
+import MaterialIcon from "../../components/MaterialIcon";
 
 const initialForm = {
     location: "",
@@ -21,6 +23,7 @@ const ManageTours = () => {
     const [editId, setEditId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     const fetchData = useCallback(async () => {
         setLoading(true);
@@ -102,18 +105,25 @@ const ManageTours = () => {
         await fetchData();
     };
 
-    return (
-        <section className="section page-shell section-light">
-            <div className="container">
-                <div className="page-header">
-                    <span className="eyebrow page-eyebrow">Admin tours</span>
-                    <h2>Manage Tours</h2>
-                    <p className="page-copy">Create itineraries, assign destinations, and control availability.</p>
-                </div>
+    const filteredTours = tours.filter((tour) =>
+        `${tour.title} ${tour.location?.title || ""}`.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
-                <div className="admin-layout">
-                    <form className="admin-form-horizontal admin-form-light" onSubmit={handleSubmit}>
-                        <h3>{editId ? "Edit Tour" : "Add a Tour"}</h3>
+    return (
+        <AdminShell
+            eyebrow="Inventory management"
+            title="Tours"
+            description="Build itineraries, connect destinations, and control trip availability and pricing."
+            actions={<span className="admin-header-count"><strong>{tours.length}</strong> tours</span>}
+        >
+            <div className="admin-content-grid">
+                <section className="admin-panel admin-editor-panel">
+                    <div className="admin-panel-heading admin-editor-heading">
+                        <div><span>{editId ? "Editing itinerary" : "New itinerary"}</span><h2>{editId ? "Update tour" : "Add tour"}</h2></div>
+                        {editId && <button className="admin-text-button" type="button" onClick={cancelEdit}>Cancel edit</button>}
+                    </div>
+
+                    <form className="admin-editor-form" onSubmit={handleSubmit}>
                         
                         <div className="form-group">
                             <label>Location</label>
@@ -175,50 +185,63 @@ const ManageTours = () => {
                         </div>
 
                         <div className="form-actions">
-                            <button className="btn btn-submit" disabled={submitting}>
+                            <button className="admin-primary-button" disabled={submitting}>
                                 {submitting ? "Saving..." : editId ? "Update Tour" : "Add Tour"}
                             </button>
-                            {editId && (
-                                <button type="button" className="btn btn-outline btn-submit" onClick={cancelEdit}>
-                                    Cancel
-                                </button>
-                            )}
                         </div>
                     </form>
+                </section>
 
-                    <div className="admin-stack">
-                        {tours.map((tour) => (
-                            <article className="card info-card-light" key={tour._id}>
-                                <div className="card-body row-between">
-                                    <div>
-                                        <div className="card-topline">
-                                            <span className="pill">{tour.duration}</span>
-                                            <span className="muted-dark">${tour.price}</span>
-                                        </div>
-                                        <h3>{tour.title}</h3>
-                                        <p className="muted-dark">{tour.location?.title}</p>
+                <section className="admin-panel admin-catalog-panel">
+                    <div className="admin-panel-heading">
+                        <div><span>Tour inventory</span><h2>Available itineraries</h2></div>
+                        <strong>{filteredTours.length} shown</strong>
+                    </div>
+                    <div className="admin-filter-bar admin-filter-bar-single">
+                        <label className="admin-search-field">
+                            <MaterialIcon name="search" />
+                            <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search tours or locations..." />
+                        </label>
+                    </div>
+
+                    <div className="admin-record-list">
+                        {filteredTours.map((tour) => (
+                            <article className="admin-record-card" key={tour._id}>
+                                <div className="admin-record-media">
+                                    {tour.image ? <img src={tour.image} alt="" /> : <AdminIcon name="tours" />}
+                                </div>
+                                <div className="admin-record-copy">
+                                    <div className="admin-record-title"><h3>{tour.title}</h3><span className="admin-record-pill">{tour.duration}</span></div>
+                                    <p>{tour.location?.title || "Unassigned location"}</p>
+                                    <div className="admin-record-meta admin-record-meta-tour">
+                                        <span><small>Price</small><strong>${tour.price}</strong></span>
+                                        <span><small>Available</small><strong>{tour.availableSlots} slots</strong></span>
+                                        <span><small>Starts</small><strong>{tour.startDate ? new Date(tour.startDate).toLocaleDateString() : "Not set"}</strong></span>
                                     </div>
-                                    <div className="row-gap action-row">
-                                        <button className="btn small" onClick={() => handleEdit(tour)}>
-                                            Edit
-                                        </button>
-                                        <button className="btn small danger" onClick={() => deleteTour(tour._id)}>
-                                            Delete
-                                        </button>
-                                    </div>
+                                </div>
+                                <div className="admin-record-actions">
+                                    <button className="admin-icon-button" onClick={() => handleEdit(tour)} aria-label={`Edit ${tour.title}`} title="Edit">
+                                        <MaterialIcon name="edit" />
+                                    </button>
+                                    <button className="admin-icon-button admin-icon-danger" onClick={() => deleteTour(tour._id)} aria-label={`Delete ${tour.title}`} title="Delete">
+                                        <MaterialIcon name="delete" />
+                                    </button>
                                 </div>
                             </article>
                         ))}
                     </div>
-                </div>
-                {!loading && tours.length === 0 && (
-                    <div className="empty-state light-empty-state">
-                        <h3>No tours created</h3>
-                        <p>Add your first itinerary to make bookings available on the site.</p>
-                    </div>
-                )}
+
+                    {loading && <div className="admin-list-state">Loading tours...</div>}
+                    {!loading && filteredTours.length === 0 && (
+                        <div className="admin-list-state">
+                            <AdminIcon name="tours" />
+                            <h3>{tours.length ? "No matching tours" : "No tours created"}</h3>
+                            <p>{tours.length ? "Try a different search." : "Use the form to create the first itinerary."}</p>
+                        </div>
+                    )}
+                </section>
             </div>
-        </section>
+        </AdminShell>
     );
 };
 

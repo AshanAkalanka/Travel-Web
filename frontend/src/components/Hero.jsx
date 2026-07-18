@@ -1,27 +1,68 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import image14 from "../assets/image14.jpg";
 
 const Hero = () => {
+    const navigate = useNavigate();
+    const [search, setSearch] = useState("");
+    const [startDate, setStartDate] = useState("");
+    const [travelers, setTravelers] = useState("2");
+
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        const params = new URLSearchParams();
+        if (search.trim()) params.set("search", search.trim());
+        if (startDate) params.set("startDate", startDate);
+        if (travelers) params.set("travelers", travelers);
+        navigate(`/tours?${params.toString()}`);
+    };
+
     return (
-        <section className="hero hero-editorial">
-            <div className="hero-fullwidth-image">
-                <img
-                    src={image14}
-                    alt="Scenic Sri Lankan landscape"
-                />
-            </div>
-            <div className="hero-editorial-overlay">
-                <div className="container hero-editorial-content">
-                    <h1 className="hero-editorial-title">
-                        Luxury coastal stays, cultural journeys, and curated island escapes.
-                    </h1>
-                    <p className="hero-editorial-copy">
-                        Everything you need for the perfect travel experience, from inspiring destinations to curated tours.
-                    </p>
-                    <div className="hero-actions hero-editorial-actions">
-                        <Link to="/locations" className="btn">Explore Locations</Link>
-                        <Link to="/tours" className="btn btn-outline">View Tours</Link>
-                    </div>
+        <section className="travel-hero" style={{ "--hero-image": `url(${image14})` }}>
+            <div className="travel-hero-shade" />
+            <div className="travel-hero-content">
+                <span className="travel-hero-kicker">Curated journeys across Sri Lanka</span>
+                <h1>Explore the world with unforgettable journeys</h1>
+                <p>Find beautiful destinations, thoughtfully planned tours, and memorable island stays.</p>
+
+                <form className="travel-search-bar" onSubmit={handleSubmit}>
+                    <label className="travel-search-field travel-search-destination">
+                        <span>Where to?</span>
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search destinations"
+                        />
+                    </label>
+                    <label className="travel-search-field">
+                        <span>Start date</span>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(event) => setStartDate(event.target.value)}
+                        />
+                    </label>
+                    <label className="travel-search-field">
+                        <span>Travelers</span>
+                        <select value={travelers} onChange={(event) => setTravelers(event.target.value)}>
+                            <option value="1">1 Traveler</option>
+                            <option value="2">2 Travelers</option>
+                            <option value="3">3 Travelers</option>
+                            <option value="4">4 Travelers</option>
+                            <option value="5">5+ Travelers</option>
+                        </select>
+                    </label>
+                    <button className="travel-search-button" type="submit">
+                        <span aria-hidden="true">⌕</span> Search
+                    </button>
+                </form>
+
+                <div className="popular-searches">
+                    <strong>Popular:</strong>
+                    {["Ella", "Sigiriya", "Mirissa", "Kandy"].map((place) => (
+                        <Link key={place} to={`/tours?search=${encodeURIComponent(place)}`}>{place}</Link>
+                    ))}
                 </div>
             </div>
         </section>

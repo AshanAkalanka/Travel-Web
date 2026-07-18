@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import TourCard from "../components/TourCard";
 
@@ -13,9 +14,14 @@ const initialFilters = {
 };
 
 const Tours = () => {
+    const [searchParams] = useSearchParams();
     const [tours, setTours] = useState([]);
     const [locations, setLocations] = useState([]);
-    const [filters, setFilters] = useState(initialFilters);
+    const [filters, setFilters] = useState(() => ({
+        ...initialFilters,
+        search: searchParams.get("search") || "",
+        startDate: searchParams.get("startDate") || ""
+    }));
     const [loading, setLoading] = useState(true);
 
     const fetchTours = useCallback(async () => {
@@ -45,14 +51,15 @@ const Tours = () => {
     };
 
     return (
-        <section className="section page-shell section-light">
+        <section className="section page-shell section-light tours-page">
             <div className="container">
-                <div className="page-header">
-                    <span className="eyebrow page-eyebrow">Itineraries</span>
-                    <h2>Available Tours</h2>
-                    <p className="page-copy">
-                        Filter by destination, travel date, budget, and traveler ratings to narrow in on the right experience.
-                    </p>
+                <div className="page-header tours-page-header">
+                    <div>
+                        <span className="eyebrow page-eyebrow">Curated itineraries</span>
+                        <h2>Find your perfect tour</h2>
+                        <p className="page-copy">Small-group journeys, local guides, and memorable stays in one simple place.</p>
+                    </div>
+                    <span className="tour-result-count">{loading ? "Searching..." : `${tours.length} tours found`}</span>
                 </div>
 
                 <div className="advanced-filter-surface">
@@ -60,10 +67,11 @@ const Tours = () => {
                         <input
                             type="text"
                             placeholder="Search tours"
+                            aria-label="Search tours"
                             value={filters.search}
                             onChange={updateFilter("search")}
                         />
-                        <select value={filters.location} onChange={updateFilter("location")}>
+                        <select aria-label="Tour location" value={filters.location} onChange={updateFilter("location")}>
                             <option value="">All Locations</option>
                             {locations.map((location) => (
                                 <option key={location._id} value={location._id}>
@@ -71,30 +79,32 @@ const Tours = () => {
                                 </option>
                             ))}
                         </select>
-                        <input type="date" value={filters.startDate} onChange={updateFilter("startDate")} />
+                        <input aria-label="Tour start date" type="date" value={filters.startDate} onChange={updateFilter("startDate")} />
                         <input
                             type="number"
                             placeholder="Min Price"
+                            aria-label="Minimum price"
                             value={filters.minPrice}
                             onChange={updateFilter("minPrice")}
                         />
                         <input
                             type="number"
                             placeholder="Max Price"
+                            aria-label="Maximum price"
                             value={filters.maxPrice}
                             onChange={updateFilter("maxPrice")}
                         />
-                        <select value={filters.minRating} onChange={updateFilter("minRating")}>
+                        <select aria-label="Minimum rating" value={filters.minRating} onChange={updateFilter("minRating")}>
                             <option value="">All Ratings</option>
                             <option value="4">4+ Stars</option>
                             <option value="3">3+ Stars</option>
                             <option value="2">2+ Stars</option>
                         </select>
-                        <select value={filters.sort} onChange={updateFilter("sort")}>
+                        <select aria-label="Sort tours" value={filters.sort} onChange={updateFilter("sort")}>
                             <option value="newest">Newest</option>
                             <option value="dateAsc">Nearest Date</option>
-                            <option value="priceAsc">Price ↑</option>
-                            <option value="priceDesc">Price ↓</option>
+                            <option value="priceAsc">Price: low to high</option>
+                            <option value="priceDesc">Price: high to low</option>
                             <option value="ratingDesc">Top Rated</option>
                         </select>
                         <button type="button" className="btn" onClick={fetchTours}>Search</button>

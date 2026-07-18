@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
+import AdminShell, { AdminIcon } from "../../components/AdminShell";
+import MaterialIcon from "../../components/MaterialIcon";
 
 const initialForm = {
     title: "",
@@ -19,6 +21,8 @@ const ManageLocations = () => {
     const [editId, setEditId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [categoryFilter, setCategoryFilter] = useState("all");
 
     const fetchLocations = useCallback(async () => {
         setLoading(true);
@@ -88,18 +92,26 @@ const ManageLocations = () => {
         await fetchLocations();
     };
 
-    return (
-        <section className="section page-shell section-light">
-            <div className="container">
-                <div className="page-header">
-                    <span className="eyebrow page-eyebrow">Admin locations</span>
-                    <h2>Manage Locations</h2>
-                    <p className="page-copy">Add destinations, refine details, and keep your catalog up to date.</p>
-                </div>
+    const filteredLocations = locations.filter((location) => {
+        const matchesSearch = `${location.title} ${location.city} ${location.country}`.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesSearch && (categoryFilter === "all" || location.category === categoryFilter);
+    });
 
-                <div className="admin-layout">
-                    <form className="admin-form-horizontal admin-form-light" onSubmit={handleSubmit}>
-                        <h3>{editId ? "Edit Destination" : "Add a Destination"}</h3>
+    return (
+        <AdminShell
+            eyebrow="Catalog management"
+            title="Locations"
+            description="Create, edit, and organize the destinations shown across the TravelGo experience."
+            actions={<span className="admin-header-count"><strong>{locations.length}</strong> destinations</span>}
+        >
+            <div className="admin-content-grid">
+                <section className="admin-panel admin-editor-panel">
+                    <div className="admin-panel-heading admin-editor-heading">
+                        <div><span>{editId ? "Editing record" : "New record"}</span><h2>{editId ? "Update destination" : "Add destination"}</h2></div>
+                        {editId && <button className="admin-text-button" type="button" onClick={cancelEdit}>Cancel edit</button>}
+                    </div>
+
+                    <form className="admin-editor-form" onSubmit={handleSubmit}>
                         
                         <div className="form-group">
                             <label>Title</label>
@@ -157,50 +169,70 @@ const ManageLocations = () => {
                         </div>
                         
                         <div className="form-actions">
-                            <button className="btn btn-submit" disabled={submitting}>
+                            <button className="admin-primary-button" disabled={submitting}>
                                 {submitting ? "Saving..." : editId ? "Update Location" : "Add Location"}
                             </button>
-                            {editId && (
-                                <button type="button" className="btn btn-outline btn-submit" onClick={cancelEdit}>
-                                    Cancel
-                                </button>
-                            )}
                         </div>
                     </form>
+                </section>
 
-                    <div className="admin-stack">
-                        {locations.map((loc) => (
-                            <article className="card info-card-light" key={loc._id}>
-                                <div className="card-body row-between">
-                                    <div>
-                                        <div className="card-topline">
-                                            <span className="pill">{loc.category}</span>
-                                            <span className="muted-dark">From ${loc.priceFrom}</span>
-                                        </div>
-                                        <h3>{loc.title}</h3>
-                                        <p className="muted-dark">{loc.city}, {loc.country}</p>
+                <section className="admin-panel admin-catalog-panel">
+                    <div className="admin-panel-heading">
+                        <div><span>Destination catalog</span><h2>Published locations</h2></div>
+                        <strong>{filteredLocations.length} shown</strong>
+                    </div>
+                    <div className="admin-filter-bar">
+                        <label className="admin-search-field">
+                            <MaterialIcon name="search" />
+                            <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search destinations..." />
+                        </label>
+                        <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} aria-label="Filter by category">
+                            <option value="all">All categories</option>
+                            <option value="city">City</option>
+                            <option value="beach">Beach</option>
+                            <option value="mountain">Mountain</option>
+                            <option value="adventure">Adventure</option>
+                            <option value="culture">Culture</option>
+                        </select>
+                    </div>
+
+                    <div className="admin-record-list">
+                        {filteredLocations.map((loc) => (
+                            <article className="admin-record-card" key={loc._id}>
+                                <div className="admin-record-media">
+                                    {loc.image ? <img src={loc.image} alt="" /> : <AdminIcon name="locations" />}
+                                </div>
+                                <div className="admin-record-copy">
+                                    <div className="admin-record-title"><h3>{loc.title}</h3><span className="admin-record-pill">{loc.category}</span></div>
+                                    <p>{loc.city}, {loc.country}</p>
+                                    <div className="admin-record-meta">
+                                        <span><small>Starting from</small><strong>${loc.priceFrom}</strong></span>
+                                        <span><small>Status</small><strong className="admin-published-state"><i /> Published</strong></span>
                                     </div>
-                                    <div className="row-gap action-row">
-                                        <button className="btn small" onClick={() => handleEdit(loc)}>
-                                            Edit
-                                        </button>
-                                        <button className="btn small danger" onClick={() => deleteLocation(loc._id)}>
-                                            Delete
-                                        </button>
-                                    </div>
+                                </div>
+                                <div className="admin-record-actions">
+                                    <button className="admin-icon-button" onClick={() => handleEdit(loc)} aria-label={`Edit ${loc.title}`} title="Edit">
+                                        <MaterialIcon name="edit" />
+                                    </button>
+                                    <button className="admin-icon-button admin-icon-danger" onClick={() => deleteLocation(loc._id)} aria-label={`Delete ${loc.title}`} title="Delete">
+                                        <MaterialIcon name="delete" />
+                                    </button>
                                 </div>
                             </article>
                         ))}
                     </div>
-                </div>
-                {!loading && locations.length === 0 && (
-                    <div className="empty-state light-empty-state">
-                        <h3>No locations created</h3>
-                        <p>Add a destination above to start building the catalog.</p>
-                    </div>
-                )}
+
+                    {loading && <div className="admin-list-state">Loading destinations...</div>}
+                    {!loading && filteredLocations.length === 0 && (
+                        <div className="admin-list-state">
+                            <AdminIcon name="locations" />
+                            <h3>{locations.length ? "No matching destinations" : "No locations created"}</h3>
+                            <p>{locations.length ? "Try another search or category." : "Use the form to create your first destination."}</p>
+                        </div>
+                    )}
+                </section>
             </div>
-        </section>
+        </AdminShell>
     );
 };
 

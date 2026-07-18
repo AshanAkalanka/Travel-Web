@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import useAuth from "../context/useAuth";
+import MaterialIcon from "../components/MaterialIcon";
 
 const LocationDetails = () => {
     const { id } = useParams();
@@ -95,7 +96,7 @@ const LocationDetails = () => {
                                 className={`favorite-btn inline-favorite ${isFavorite ? "favorite-btn-active" : ""}`}
                                 onClick={handleFavorite}
                             >
-                                ♥ Save
+                                <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} /> Save
                             </button>
                         </div>
                         <p className="details-copy details-copy-dark">{location.description}</p>

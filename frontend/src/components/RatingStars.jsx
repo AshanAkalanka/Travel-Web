@@ -1,3 +1,5 @@
+import MaterialIcon from "./MaterialIcon";
+
 const RatingStars = ({ value = 0, count, size = "normal" }) => {
     const fullStars = Math.round(value);
 
@@ -6,7 +8,7 @@ const RatingStars = ({ value = 0, count, size = "normal" }) => {
             <span className="rating-star-row">
                 {[1, 2, 3, 4, 5].map((star) => (
                     <span key={star} className={star <= fullStars ? "rating-star active" : "rating-star"}>
-                        ★
+                        <MaterialIcon name="star" filled={star <= fullStars} />
                     </span>
                 ))}
             </span>

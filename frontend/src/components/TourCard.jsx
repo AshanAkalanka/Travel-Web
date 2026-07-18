@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import RatingStars from "./RatingStars";
+import MaterialIcon from "./MaterialIcon";
 
 const TourCard = ({ tour }) => {
     const { userInfo, setUserInfo } = useAuth();
@@ -20,39 +21,39 @@ const TourCard = ({ tour }) => {
         setUserInfo((current) => ({ ...current, ...data }));
     };
 
+    const locationName = tour.location?.title || "Sri Lanka";
+    const dateLabel = tour.startDate
+        ? new Date(tour.startDate).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        : "Flexible";
+
     return (
         <article className="card tour-card info-card-light">
             <button
                 type="button"
                 className={`favorite-btn ${isFavorite ? "favorite-btn-active" : ""}`}
                 onClick={handleFavorite}
-                aria-label="Toggle favorite"
+                aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-                ♥
+                <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} />
             </button>
-            <img
-                src={tour.image || tour.location?.image}
-                alt={tour.title}
-                className="card-image"
-            />
+            <Link className="tour-card-image-wrap" to={`/tours/${tour._id}`}>
+                <img
+                    src={tour.image || tour.location?.image}
+                    alt={tour.title}
+                    className="card-image"
+                />
+                <span className="tour-duration-badge"><MaterialIcon name="calendar_month" /> {tour.duration || "Multi-day"}</span>
+            </Link>
             <div className="card-body">
-                <div className="card-topline">
-                    <span className="pill">Tour</span>
-                    <span className="muted-dark">
-                        {tour.startDate ? new Date(tour.startDate).toLocaleDateString() : "Flexible date"}
-                    </span>
-                </div>
-                <h3>{tour.title}</h3>
-                <RatingStars value={tour.averageRating} count={tour.reviewsCount} size="small" />
-                <div className="meta-list">
-                    <p><strong>Location</strong> {tour.location?.title}</p>
-                    <p><strong>Duration</strong> {tour.duration}</p>
-                    <p><strong>Price</strong> ${tour.price}</p>
-                    <p><strong>Available</strong> {tour.availableSlots}</p>
+                <div className="tour-card-location"><MaterialIcon name="location_on" /> {locationName}</div>
+                <Link to={`/tours/${tour._id}`}><h3>{tour.title}</h3></Link>
+                <div className="tour-card-meta-row">
+                    <RatingStars value={tour.averageRating} count={tour.reviewsCount} size="small" />
+                    <span>{dateLabel}</span>
                 </div>
                 <div className="card-footer">
-                    <p className="price price-dark">${tour.price} / traveler</p>
-                    <Link className="btn small" to={`/tours/${tour._id}`}>View Tour</Link>
+                    <p className="price price-dark"><strong>${tour.price}</strong> <span>/ person</span></p>
+                    <span className="tour-slots">{tour.availableSlots} spots left</span>
                 </div>
             </div>
         </article>

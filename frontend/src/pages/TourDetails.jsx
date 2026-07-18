@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import RatingStars from "../components/RatingStars";
+import MaterialIcon from "../components/MaterialIcon";
 
 const TourDetails = () => {
     const { id } = useParams();
@@ -45,6 +46,11 @@ const TourDetails = () => {
     const isFavorite = userInfo?.favoriteTours?.some((item) =>
         (typeof item === "string" ? item : item._id) === tour?._id
     );
+
+    const formattedStartDate = tour?.startDate
+        ? new Date(tour.startDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+        : "Flexible start";
+    const heroImage = tour?.image || tour?.location?.image || gallery[0];
 
     const handleFavorite = async () => {
         if (!userInfo) {
@@ -116,17 +122,24 @@ const TourDetails = () => {
     }
 
     return (
-        <section className="section page-shell section-light">
+        <section className="section page-shell section-light compact-tour-details">
             <div className="container">
-                <div className="page-header page-header-left">
-                    <span className="eyebrow page-eyebrow">Tour details</span>
+                <Link to="/tours" className="tour-detail-back"><MaterialIcon name="arrow_back" /> Back to all tours</Link>
+                <div className="page-header page-header-left tour-detail-header">
+                    <span className="eyebrow page-eyebrow">{tour.location?.title || "Sri Lanka"}</span>
                     <h2>{tour.title}</h2>
-                    <p className="page-copy">{tour.location?.title} · {tour.duration} · starts {new Date(tour.startDate).toLocaleDateString()}</p>
+                    <p className="page-copy">{tour.duration || "Multi-day tour"} · Starts {formattedStartDate} · {tour.availableSlots} places available</p>
                 </div>
 
                 <div className="tour-details-layout">
                     <div className="tour-details-main">
                         <div className="details-panel details-panel-light">
+                            {heroImage && (
+                                <div className="tour-detail-hero-image">
+                                    <img src={heroImage} alt={tour.title} />
+                                    <span>{tour.duration || "Curated tour"}</span>
+                                </div>
+                            )}
                             <div className="tour-summary-row">
                                 <RatingStars value={tour.averageRating} count={tour.reviewsCount} />
                                 <button
@@ -134,18 +147,24 @@ const TourDetails = () => {
                                     className={`favorite-btn inline-favorite ${isFavorite ? "favorite-btn-active" : ""}`}
                                     onClick={handleFavorite}
                                 >
-                                    ♥ Favorite
+                                    <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} className="favorite-heart-icon" />
+                                    {isFavorite ? "Saved" : "Save"}
                                 </button>
                             </div>
+                            <h3 className="tour-overview-title">About this experience</h3>
                             <p className="details-copy details-copy-dark">{tour.description}</p>
                             <div className="details-stats details-stats-light">
                                 <div className="stat-box stat-box-light">
                                     <span>Price</span>
-                                    <strong>${tour.price}</strong>
+                                    <strong>${tour.price} <small>/ person</small></strong>
                                 </div>
                                 <div className="stat-box stat-box-light">
                                     <span>Slots left</span>
                                     <strong>{tour.availableSlots}</strong>
+                                </div>
+                                <div className="stat-box stat-box-light">
+                                    <span>Duration</span>
+                                    <strong>{tour.duration || "Flexible"}</strong>
                                 </div>
                             </div>
                         </div>
@@ -154,19 +173,7 @@ const TourDetails = () => {
                     <aside className="booking-sidebar">
                         <form className="details-panel details-panel-light sticky-panel" onSubmit={handleBooking}>
                             <h3>Book this tour</h3>
-                            <label className="profile-field">
-                                <span>Payment gateway</span>
-                                <select
-                                    value={bookingForm.paymentMethod}
-                                    onChange={(e) => setBookingForm((current) => ({ ...current, paymentMethod: e.target.value }))}
-                                >
-                                    <option value="card">Credit / Debit Card</option>
-                                </select>
-                            </label>
-                            <div className="checkout-intro-box">
-                                <strong>Payment step</strong>
-                                <p>Continue to the payment page to confirm this booking.</p>
-                            </div>
+                            <p className="booking-panel-copy">Choose your date and group size. You will confirm payment on the next page.</p>
                             <label className="profile-field">
                                 <span>Travel date</span>
                                 <input
@@ -185,6 +192,15 @@ const TourDetails = () => {
                                     onChange={(e) => setBookingForm((current) => ({ ...current, travelers: e.target.value }))}
                                 />
                             </label>
+                            <label className="profile-field">
+                                <span>Payment method</span>
+                                <select
+                                    value={bookingForm.paymentMethod}
+                                    onChange={(e) => setBookingForm((current) => ({ ...current, paymentMethod: e.target.value }))}
+                                >
+                                    <option value="card">Credit / Debit Card</option>
+                                </select>
+                            </label>
                             <div className="payment-box">
                                 <strong>Total</strong>
                                 <span>${Number(bookingForm.travelers || 0) * tour.price}</span>
@@ -194,16 +210,18 @@ const TourDetails = () => {
                     </aside>
                 </div>
 
-                <div className="gallery-section">
-                    <h3 className="section-title">Gallery</h3>
-                    <div className="image-gallery-grid">
-                        {gallery.map((image) => (
-                            <div className="gallery-img-wrapper" key={image}>
-                                <img src={image} alt={tour.title} />
-                            </div>
-                        ))}
+                {gallery.length > 1 && (
+                    <div className="gallery-section compact-gallery-section">
+                        <h3 className="section-title">Gallery</h3>
+                        <div className="image-gallery-grid">
+                            {gallery.map((image) => (
+                                <div className="gallery-img-wrapper" key={image}>
+                                    <img src={image} alt={tour.title} />
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <div className="details-panel details-panel-light reviews-panel">
                     <h3>Reviews & Ratings</h3>
@@ -223,7 +241,7 @@ const TourDetails = () => {
                                         onMouseLeave={() => setHoverRating(0)}
                                         aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
                                     >
-                                        ★
+                                        <MaterialIcon name="star" filled={(hoverRating || reviewForm.rating) >= star} />
                                     </button>
                                 ))}
                                 <span className="star-rating-count">

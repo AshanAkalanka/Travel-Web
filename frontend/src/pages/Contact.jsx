@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MaterialIcon from "../components/MaterialIcon";
 
 const Contact = () => {
     const [submitted, setSubmitted] = useState(false);
@@ -40,7 +41,7 @@ const Contact = () => {
                 {/* Form */}
                 {submitted ? (
                     <div className="contact-success">
-                        <p>✓ Thank you! Your message has been received. We'll get back to you soon.</p>
+                        <p><MaterialIcon name="check_circle" filled /> Thank you! Your message has been received. We'll get back to you soon.</p>
                     </div>
                 ) : (
                     <form className="contact-form" onSubmit={handleSubmit}>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../api/axios";
+import MaterialIcon from "../components/MaterialIcon";
 
 const MyBookings = () => {
     const [bookings, setBookings] = useState([]);
@@ -24,46 +26,115 @@ const MyBookings = () => {
         await fetchBookings();
     };
 
+    const activeBookings = bookings.filter((booking) => booking.status !== "cancelled").length;
+    const confirmedBookings = bookings.filter((booking) => booking.status === "confirmed").length;
+
+    const formatDate = (value) => value
+        ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+        : "To be confirmed";
+
     return (
-        <section className="section page-shell section-light">
+        <section className="section page-shell section-light bookings-page">
             <div className="container">
-                <div className="page-header">
-                    <span className="eyebrow page-eyebrow">Your trips</span>
-                    <h2>My Bookings</h2>
-                    <p className="page-copy">Track booking status, travel dates, payment state, and cancel plans when needed.</p>
+                <div className="bookings-page-header">
+                    <div>
+                        <span className="eyebrow page-eyebrow">Your journeys</span>
+                        <h2>My bookings</h2>
+                        <p>Everything you need for your upcoming and previous TravelGo adventures.</p>
+                    </div>
+                    <Link to="/tours" className="bookings-explore-button">Explore new tours <MaterialIcon name="arrow_forward" /></Link>
                 </div>
-                <div className="grid-2 dashboard-grid">
+
+                <div className="booking-summary-grid">
+                    <div className="booking-summary-card">
+                        <span>All bookings</span>
+                        <strong>{bookings.length}</strong>
+                        <small>Your complete trip history</small>
+                    </div>
+                    <div className="booking-summary-card">
+                        <span>Active trips</span>
+                        <strong>{activeBookings}</strong>
+                        <small>Plans still on your calendar</small>
+                    </div>
+                    <div className="booking-summary-card">
+                        <span>Confirmed</span>
+                        <strong>{confirmedBookings}</strong>
+                        <small>Ready for departure</small>
+                    </div>
+                </div>
+
+                {loading && (
+                    <div className="booking-loading-state">Loading your journeys…</div>
+                )}
+
+                <div className="booking-list">
                     {bookings.map((booking) => (
-                        <article className="card info-card-light" key={booking._id}>
-                            <div className="card-body">
-                                <div className="card-topline">
-                                    <span className={`status-badge status-${booking.status}`}>{booking.status}</span>
-                                    <span className="muted-dark">{booking.tour?.location?.title}</span>
-                                </div>
-                                <h3>{booking.tour?.title}</h3>
-                                <div className="meta-list">
-                                    <p><strong>Travelers</strong> {booking.travelers}</p>
-                                    <p><strong>Total</strong> ${booking.totalPrice}</p>
-                                    <p><strong>Travel date</strong> {booking.travelDate ? new Date(booking.travelDate).toLocaleDateString() : "TBD"}</p>
-                                    <p><strong>Payment</strong> {booking.paymentMethod} | {booking.paymentStatus}</p>
-                                    <p><strong>Card</strong> {booking.paymentCard?.brand || "Card"} ending in {booking.paymentCard?.last4 || "----"}</p>
-                                    <p><strong>Reference</strong> {booking.paymentReference || "Pending"}</p>
-                                </div>
-                                {booking.status !== "cancelled" && (
-                                    <div className="spaced-top">
-                                        <button className="btn small danger" onClick={() => cancelBooking(booking._id)}>
-                                            Cancel Booking
-                                        </button>
-                                    </div>
+                        <article className={`booking-trip-card booking-trip-${booking.status}`} key={booking._id}>
+                            <div className="booking-trip-image">
+                                {(booking.tour?.image || booking.tour?.location?.image) ? (
+                                    <img
+                                        src={booking.tour?.image || booking.tour?.location?.image}
+                                        alt={booking.tour?.title || "Booked tour"}
+                                    />
+                                ) : (
+                                    <div className="booking-image-fallback">TravelGo</div>
                                 )}
+                                <span className={`status-badge status-${booking.status}`}>{booking.status}</span>
+                            </div>
+
+                            <div className="booking-trip-content">
+                                <div className="booking-trip-heading">
+                                    <div>
+                                        <span className="booking-location"><MaterialIcon name="location_on" /> {booking.tour?.location?.title || "Sri Lanka"}</span>
+                                        <h3>{booking.tour?.title || "TravelGo experience"}</h3>
+                                    </div>
+                                    <span className="booking-reference">{booking.paymentReference || "Reference pending"}</span>
+                                </div>
+
+                                <div className="booking-detail-grid">
+                                    <div>
+                                        <span>Travel date</span>
+                                        <strong>{formatDate(booking.travelDate)}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Travelers</span>
+                                        <strong>{booking.travelers} {booking.travelers === 1 ? "person" : "people"}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Total paid</span>
+                                        <strong>${booking.totalPrice}</strong>
+                                    </div>
+                                </div>
+
+                                <div className="booking-trip-footer">
+                                    <div className="booking-payment-method">
+                                        <span className="booking-card-icon"><MaterialIcon name="payments" /></span>
+                                        <p>
+                                            <strong>{booking.paymentCard?.brand || "Card"} •••• {booking.paymentCard?.last4 || "----"}</strong>
+                                            <span className={`payment-state payment-${booking.paymentStatus}`}>{booking.paymentStatus}</span>
+                                        </p>
+                                    </div>
+                                    <div className="booking-actions">
+                                        {booking.tour?._id && (
+                                            <Link to={`/tours/${booking.tour._id}`} className="booking-view-link">View tour</Link>
+                                        )}
+                                        {booking.status !== "cancelled" && (
+                                            <button type="button" className="booking-cancel-button" onClick={() => cancelBooking(booking._id)}>
+                                                Cancel booking
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
                         </article>
                     ))}
                 </div>
                 {!loading && bookings.length === 0 && (
-                    <div className="empty-state light-empty-state">
-                        <h3>No bookings yet</h3>
-                        <p>Your future trips will appear here once you reserve a tour.</p>
+                    <div className="booking-empty-state">
+                        <MaterialIcon name="flight_takeoff" />
+                        <h3>Your travel story starts here</h3>
+                        <p>You have no bookings yet. Browse our curated tours and find a journey worth remembering.</p>
+                        <Link to="/tours" className="btn">Browse tours</Link>
                     </div>
                 )}
             </div>

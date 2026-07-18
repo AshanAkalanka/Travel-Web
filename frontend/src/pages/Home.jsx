@@ -1,5 +1,6 @@
 import Hero from "../components/Hero";
 import { Link } from "react-router-dom";
+import MaterialIcon from "../components/MaterialIcon";
 import image2 from "../assets/image2.jpg";
 import image14 from "../assets/image14.jpg";
 import image21 from "../assets/image21.jpg";
@@ -94,7 +95,149 @@ const Home = () => {
     ];
 
     return (
-        <div className="home-page">
+        <div className="home-page home-dashboard-page">
+            <div className="container home-dashboard-wrap">
+                <div className="home-dashboard-grid">
+                    <main className="home-dashboard-main">
+                        <Hero />
+
+                        <section className="home-dashboard-section">
+                            <div className="dashboard-section-heading">
+                                <div>
+                                    <span className="dashboard-kicker">Handpicked for you</span>
+                                    <h2>Featured destinations</h2>
+                                </div>
+                                <Link to="/locations">View all <MaterialIcon name="arrow_forward" /></Link>
+                            </div>
+                            <div className="featured-destination-grid">
+                                {[...destinations, { title: "Kandy", label: "Hill Capital", image: image3 }].map((destination, index) => (
+                                    <Link to="/locations" className="featured-destination-card" key={destination.title}>
+                                        <img src={destination.image} alt={destination.title} />
+                                        <span className="destination-heart" aria-hidden="true"><MaterialIcon name="favorite_border" /></span>
+                                        <div className="featured-destination-overlay">
+                                            <span>{destination.label}</span>
+                                            <h3>{destination.title}</h3>
+                                            <p>From <strong>${[399, 299, 349, 279][index]}</strong></p>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className="home-dashboard-section">
+                            <div className="dashboard-section-heading">
+                                <div>
+                                    <span className="dashboard-kicker">Ready-made escapes</span>
+                                    <h2>Top trip packages</h2>
+                                </div>
+                                <Link to="/tours">Explore tours <MaterialIcon name="arrow_forward" /></Link>
+                            </div>
+                            <div className="home-trip-grid">
+                                {[
+                                    { title: "Highland Rail Escape", duration: "4 Days", price: 499, rating: "4.8", image: image14 },
+                                    { title: "Coastal Discovery", duration: "6 Days", price: 749, rating: "4.9", image: image21 },
+                                    { title: "Heritage Island Tour", duration: "8 Days", price: 999, rating: "4.7", image: image2 }
+                                ].map((trip) => (
+                                    <Link className="home-trip-card" to="/tours" key={trip.title}>
+                                        <div className="home-trip-image">
+                                            <img src={trip.image} alt={trip.title} />
+                                            <span>{trip.duration}</span>
+                                        </div>
+                                        <div className="home-trip-body">
+                                            <h3>{trip.title}</h3>
+                                            <p>Guide · Hotel · Breakfast</p>
+                                            <div>
+                                                <strong>${trip.price}<small> / person</small></strong>
+                                                <span className="home-trip-rating"><MaterialIcon name="star" filled /> {trip.rating}</span>
+                                            </div>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className="home-dashboard-section home-category-section">
+                            <div className="dashboard-section-heading">
+                                <div>
+                                    <span className="dashboard-kicker">Find your travel style</span>
+                                    <h2>Explore by category</h2>
+                                </div>
+                            </div>
+                            <div className="home-category-grid">
+                                {[
+                                    { icon: "auto_awesome", title: "Beach", copy: "Sunlit coastlines" },
+                                    { icon: "travel_explore", title: "Nature", copy: "Wild island trails" },
+                                    { icon: "map", title: "Culture", copy: "Stories and heritage" },
+                                    { icon: "flight_takeoff", title: "Adventure", copy: "Trips with a thrill" }
+                                ].map((category) => (
+                                    <Link to="/tours" className="home-category-card" key={category.title}>
+                                        <span className="home-category-icon"><MaterialIcon name={category.icon} /></span>
+                                        <div>
+                                            <h3>{category.title}</h3>
+                                            <p>{category.copy}</p>
+                                        </div>
+                                        <MaterialIcon name="arrow_forward" />
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    </main>
+
+                    <aside className="home-dashboard-aside">
+                        <section className="dashboard-side-card destination-map-card">
+                            <div className="side-card-heading">
+                                <div>
+                                    <span className="dashboard-kicker">Plan visually</span>
+                                    <h2>Find destinations</h2>
+                                </div>
+                                <span className="side-card-icon"><MaterialIcon name="location_on" /></span>
+                            </div>
+                            <div className="mini-map" role="img" aria-label="World map showing travel destinations">
+                                <img className="world-map-image" src="/world-map.svg" alt="World map with country borders" />
+                                <span className="map-route" />
+                                <span className="map-pin map-pin-one">$299</span>
+                                <span className="map-pin map-pin-two">$399</span>
+                                <span className="map-pin map-pin-three">$749</span>
+                            </div>
+                            <Link className="side-card-link" to="/locations"><MaterialIcon name="location_on" /> Explore all destinations</Link>
+                        </section>
+
+                        <section className="dashboard-side-card upcoming-trip-card">
+                            <div className="side-card-heading">
+                                <div>
+                                    <span className="dashboard-kicker">Next adventure</span>
+                                    <h2>Your upcoming trip</h2>
+                                </div>
+                                <Link to="/my-bookings">View</Link>
+                            </div>
+                            <div className="upcoming-trip-summary">
+                                <img src={image14} alt="Ella highlands" />
+                                <div>
+                                    <span className="trip-status">Confirmed</span>
+                                    <h3>Ella Highlands</h3>
+                                    <p>Aug 12 – Aug 16 · 2 travelers</p>
+                                </div>
+                            </div>
+                            <div className="trip-timeline">
+                                <div><span>12</span><p><strong>Train to Ella</strong><small>09:30 AM</small></p></div>
+                                <div><span>13</span><p><strong>Little Adam’s Peak</strong><small>07:00 AM</small></p></div>
+                                <div><span>14</span><p><strong>Tea country tour</strong><small>10:00 AM</small></p></div>
+                            </div>
+                        </section>
+
+                        <section className="dashboard-side-card travel-deal-card">
+                            <img src={image21} alt="Sri Lankan coast" />
+                            <div>
+                                <span>Limited summer offer</span>
+                                <h2>Save 20% on coastal escapes</h2>
+                                <Link to="/tours">View deals <MaterialIcon name="arrow_forward" /></Link>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+            </div>
+
+            <div className="legacy-home-content" aria-hidden="true">
             <Hero />
 
             <section className="home-welcome-section">
@@ -174,7 +317,7 @@ const Home = () => {
                         <div className="traveler-stories-grid">
                             {travelerStories.map((story, index) => (
                                 <article className="traveler-story-card" key={`${story.author}-${index}`}>
-                                    <div className="traveler-story-stars">★★★★★</div>
+                                    <div className="traveler-story-stars">{[1, 2, 3, 4, 5].map((star) => <MaterialIcon key={star} name="star" filled />)}</div>
                                     <p className="traveler-story-quote">"{story.quote}"</p>
                                     <h3 className="traveler-story-author">{story.author}</h3>
                                 </article>
@@ -289,7 +432,7 @@ const Home = () => {
                     </div>
                 </div>
             </section>
-
+            </div>
         </div>
     );
 };

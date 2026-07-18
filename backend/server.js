@@ -38,6 +38,8 @@ app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/locations", require("./routes/locationRoutes"));
 app.use("/api/tours", require("./routes/tourRoutes"));
 app.use("/api/bookings", require("./routes/bookingRoutes"));
+app.use("/api/hotels", require("./routes/hotelRoutes"));
+app.use("/api/hotel-bookings", require("./routes/hotelBookingRoutes"));
 
 app.get("/", (req, res) => {
     res.send("Travel website API is running");

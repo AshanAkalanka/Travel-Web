@@ -1,3 +1,4 @@
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
 const getProfile = async (req, res) => {
@@ -46,6 +47,32 @@ const updateProfile = async (req, res) => {
         favoriteLocations: updatedUser.favoriteLocations,
         favoriteTours: updatedUser.favoriteTours
     });
+};
+
+const changePassword = async (req, res) => {
+    if (!req.user) {
+        return res.status(401).json({ message: "Not authorized" });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    const passwordMatches = await bcrypt.compare(req.body.currentPassword, user.password);
+    if (!passwordMatches) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+    }
+
+    const reusesCurrentPassword = await bcrypt.compare(req.body.newPassword, user.password);
+    if (reusesCurrentPassword) {
+        return res.status(400).json({ message: "New password must be different from your current password" });
+    }
+
+    user.password = await bcrypt.hash(req.body.newPassword, 10);
+    await user.save();
+
+    res.json({ message: "Password changed successfully" });
 };
 
 const getAllUsers = async (req, res) => {
@@ -128,6 +155,7 @@ const getFavorites = async (req, res) => {
 module.exports = {
     getProfile,
     updateProfile,
+    changePassword,
     getAllUsers,
     deleteUser,
     toggleFavoriteLocation,

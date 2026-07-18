@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/axios";
 import LocationCard from "../components/LocationCard";
+import { useSearchParams } from "react-router-dom";
 
 const initialFilters = {
     search: "",
@@ -12,8 +13,9 @@ const initialFilters = {
 };
 
 const Locations = () => {
+    const [searchParams] = useSearchParams();
     const [locations, setLocations] = useState([]);
-    const [filters, setFilters] = useState(initialFilters);
+    const [filters, setFilters] = useState(() => ({ ...initialFilters, search: searchParams.get("search") || "" }));
     const [loading, setLoading] = useState(true);
 
     const fetchLocations = useCallback(async () => {
@@ -39,7 +41,7 @@ const Locations = () => {
     };
 
     return (
-        <section className="section page-shell section-light">
+        <section className="section page-shell section-light locations-page">
             <div className="container">
                 <div className="page-header">
                     <span className="eyebrow page-eyebrow">Destinations</span>
@@ -85,8 +87,8 @@ const Locations = () => {
                         />
                         <select value={filters.sort} onChange={updateFilter("sort")}>
                             <option value="newest">Newest</option>
-                            <option value="priceAsc">Price ↑</option>
-                            <option value="priceDesc">Price ↓</option>
+                            <option value="priceAsc">Price: low to high</option>
+                            <option value="priceDesc">Price: high to low</option>
                             <option value="titleAsc">Name A-Z</option>
                         </select>
                         <button type="button" className="btn" onClick={fetchLocations}>Search</button>
