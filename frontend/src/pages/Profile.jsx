@@ -3,6 +3,7 @@ import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import fileToDataUrl from "../utils/fileToDataUrl";
 import MaterialIcon from "../components/MaterialIcon";
+import FormModal from "../components/FormModal";
 
 const Profile = () => {
     const [form, setForm] = useState({ name: "", email: "", profileImage: "" });
@@ -14,6 +15,8 @@ const Profile = () => {
     });
     const [changingPassword, setChangingPassword] = useState(false);
     const [passwordFeedback, setPasswordFeedback] = useState({ type: "", text: "" });
+    const [profileFormOpen, setProfileFormOpen] = useState(false);
+    const [passwordFormOpen, setPasswordFormOpen] = useState(false);
     const { setUserInfo, userInfo } = useAuth();
 
     const fetchProfile = useCallback(async () => {
@@ -57,6 +60,7 @@ const Profile = () => {
                 ...current,
                 ...data
             }));
+            setProfileFormOpen(false);
             alert("Profile updated");
         } catch (error) {
             alert(error.response?.data?.message || "Unable to update profile");
@@ -87,6 +91,7 @@ const Profile = () => {
             });
             setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
             setPasswordFeedback({ type: "success", text: data.message || "Password changed successfully." });
+            setPasswordFormOpen(false);
         } catch (error) {
             setPasswordFeedback({
                 type: "error",
@@ -157,6 +162,26 @@ const Profile = () => {
                     </aside>
 
                     <div className="account-settings-column">
+                    <div className="account-popup-actions">
+                        <button className="account-popup-action" type="button" onClick={() => setProfileFormOpen(true)}>
+                            <span><MaterialIcon name="person" /></span>
+                            <div><strong>Edit profile</strong><small>Update your name and email address.</small></div>
+                            <MaterialIcon name="arrow_forward" />
+                        </button>
+                        <button className="account-popup-action" type="button" onClick={() => setPasswordFormOpen(true)}>
+                            <span><MaterialIcon name="lock" /></span>
+                            <div><strong>Change password</strong><small>Keep your TravelGo account secure.</small></div>
+                            <MaterialIcon name="arrow_forward" />
+                        </button>
+                    </div>
+
+                    <FormModal
+                        isOpen={profileFormOpen}
+                        onClose={() => setProfileFormOpen(false)}
+                        eyebrow="Personal information"
+                        title="Edit your profile"
+                        description="Keep your information current for smoother bookings."
+                    >
                     <form className="account-editor-card" onSubmit={handleSubmit}>
                         <div className="account-editor-heading">
                             <div>
@@ -197,6 +222,15 @@ const Profile = () => {
                         </div>
                     </form>
 
+                    </FormModal>
+
+                    <FormModal
+                        isOpen={passwordFormOpen}
+                        onClose={() => setPasswordFormOpen(false)}
+                        eyebrow="Account security"
+                        title="Change password"
+                        description="Choose a unique password you do not use elsewhere."
+                    >
                     <form className="account-editor-card account-password-card" onSubmit={handlePasswordSubmit}>
                         <div className="account-editor-heading account-password-heading">
                             <div className="account-heading-with-icon">
@@ -262,6 +296,7 @@ const Profile = () => {
                             </button>
                         </div>
                     </form>
+                    </FormModal>
                     </div>
                 </div>
             </div>

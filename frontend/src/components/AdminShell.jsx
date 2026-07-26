@@ -1,6 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
 import useAuth from "../context/useAuth";
-import BrandLogo from "./BrandLogo";
 import MaterialIcon from "./MaterialIcon";
 
 const AdminIcon = ({ name }) => {
@@ -35,7 +34,6 @@ const AdminShell = ({ eyebrow, title, description, actions, children }) => {
             <div className="admin-portal-shell">
                 <aside className="admin-sidebar">
                     <div className="admin-sidebar-brand">
-                        <BrandLogo className="admin-sidebar-brand-icon" />
                         <span><strong>Admin workspace</strong><small>TravelGo operations</small></span>
                     </div>
 

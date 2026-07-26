@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
 import MaterialIcon from "../components/MaterialIcon";
+import FormModal from "../components/FormModal";
 import useAuth from "../context/useAuth";
 
 const amenityIcons = { wifi: "wifi", pool: "pool", breakfast: "restaurant", restaurant: "restaurant", parking: "local_parking", spa: "spa" };
@@ -12,6 +13,7 @@ const HotelDetails = () => {
     const { userInfo } = useAuth();
     const [hotel, setHotel] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [bookingOpen, setBookingOpen] = useState(false);
     const tomorrow = useMemo(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10), []);
     const afterTomorrow = useMemo(() => new Date(Date.now() + 172800000).toISOString().slice(0, 10), []);
     const [stay, setStay] = useState({ checkIn: tomorrow, checkOut: afterTomorrow, guests: "2", rooms: "1" });
@@ -55,15 +57,28 @@ const HotelDetails = () => {
 
                     <aside className="hotel-booking-card">
                         <div className="hotel-booking-price"><strong>${hotel.pricePerNight}</strong><span> / night</span></div>
-                        <form onSubmit={reserve}>
-                            <div className="hotel-date-row"><label><span>Check in</span><input type="date" min={tomorrow} value={stay.checkIn} onChange={(event) => setStay({ ...stay, checkIn: event.target.value })} /></label><label><span>Check out</span><input type="date" min={stay.checkIn} value={stay.checkOut} onChange={(event) => setStay({ ...stay, checkOut: event.target.value })} /></label></div>
-                            <div className="hotel-date-row"><label><span>Guests</span><select value={stay.guests} onChange={(event) => setStay({ ...stay, guests: event.target.value })}>{[1,2,3,4,5,6].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label><span>Rooms</span><select value={stay.rooms} onChange={(event) => setStay({ ...stay, rooms: event.target.value })}>{Array.from({ length: Math.min(hotel.availableRooms, 6) || 1 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{value}</option>)}</select></label></div>
-                            <button className="btn hotel-reserve-button" disabled={!hotel.availableRooms}>{hotel.availableRooms ? "Reserve this stay" : "Sold out"}</button>
-                        </form>
+                        <button className="btn hotel-reserve-button" type="button" disabled={!hotel.availableRooms} onClick={() => setBookingOpen(true)}>
+                            {hotel.availableRooms ? "Check availability" : "Sold out"}
+                        </button>
                         <p className="hotel-no-charge">You will review payment before booking.</p>
                         <div className="hotel-total-row"><span>{nights || 0} nights · {stay.rooms} room</span><strong>${total}</strong></div>
                     </aside>
                 </div>
+
+                <FormModal
+                    isOpen={bookingOpen}
+                    onClose={() => setBookingOpen(false)}
+                    eyebrow="Reserve your stay"
+                    title={hotel.name}
+                    description="Choose your dates, guests, and rooms. You will review payment before booking."
+                >
+                    <form className="hotel-popup-form" onSubmit={reserve}>
+                        <div className="hotel-date-row"><label><span>Check in</span><input type="date" min={tomorrow} value={stay.checkIn} onChange={(event) => setStay({ ...stay, checkIn: event.target.value })} /></label><label><span>Check out</span><input type="date" min={stay.checkIn} value={stay.checkOut} onChange={(event) => setStay({ ...stay, checkOut: event.target.value })} /></label></div>
+                        <div className="hotel-date-row"><label><span>Guests</span><select value={stay.guests} onChange={(event) => setStay({ ...stay, guests: event.target.value })}>{[1, 2, 3, 4, 5, 6].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label><span>Rooms</span><select value={stay.rooms} onChange={(event) => setStay({ ...stay, rooms: event.target.value })}>{Array.from({ length: Math.min(hotel.availableRooms, 6) || 1 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{value}</option>)}</select></label></div>
+                        <div className="hotel-total-row"><span>{nights || 0} nights · {stay.rooms} room</span><strong>${total}</strong></div>
+                        <button className="btn hotel-reserve-button" disabled={!hotel.availableRooms}>{hotel.availableRooms ? "Continue to booking" : "Sold out"}</button>
+                    </form>
+                </FormModal>
             </div>
         </section>
     );

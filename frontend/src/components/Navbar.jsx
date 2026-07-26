@@ -1,12 +1,39 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import useAuth from "../context/useAuth";
 import BrandLogo from "./BrandLogo";
 import MaterialIcon from "./MaterialIcon";
 
 const Navbar = () => {
+    const { pathname } = useLocation();
     const { userInfo, logout } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const scrolledRef = useRef(false);
+
+    useEffect(() => {
+        let animationFrame = 0;
+
+        const updateNavbar = () => {
+            if (animationFrame) return;
+
+            animationFrame = window.requestAnimationFrame(() => {
+                const nextScrolled = window.scrollY > 48;
+                if (nextScrolled !== scrolledRef.current) {
+                    scrolledRef.current = nextScrolled;
+                    setScrolled(nextScrolled);
+                }
+                animationFrame = 0;
+            });
+        };
+
+        updateNavbar();
+        window.addEventListener("scroll", updateNavbar, { passive: true });
+        return () => {
+            window.removeEventListener("scroll", updateNavbar);
+            if (animationFrame) window.cancelAnimationFrame(animationFrame);
+        };
+    }, []);
 
     const closeMenu = () => setMenuOpen(false);
     const navClass = ({ isActive }) => `site-nav-link${isActive ? " site-nav-link-active" : ""}`;
@@ -17,7 +44,7 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="navbar site-navbar" aria-label="Main navigation">
+        <nav className={`navbar site-navbar${pathname === "/" ? " site-navbar-home" : ""}${scrolled ? " site-navbar-scrolled" : ""}`} aria-label="Main navigation">
             <div className="site-nav-shell">
                 <Link to="/" className="site-nav-brand" onClick={closeMenu} aria-label="TravelGo home">
                     <BrandLogo className="site-nav-logo-mark" />

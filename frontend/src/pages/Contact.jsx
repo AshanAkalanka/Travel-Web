@@ -1,13 +1,16 @@
 import { useState } from "react";
 import MaterialIcon from "../components/MaterialIcon";
+import FormModal from "../components/FormModal";
 
 const Contact = () => {
     const [submitted, setSubmitted] = useState(false);
+    const [formOpen, setFormOpen] = useState(false);
     const [form, setForm] = useState({ firstName: "", lastName: "", email: "", subject: "", message: "" });
 
     const handleSubmit = (e) => {
         e.preventDefault();
         setSubmitted(true);
+        setFormOpen(false);
         setForm({ firstName: "", lastName: "", email: "", subject: "", message: "" });
     };
 
@@ -38,12 +41,27 @@ const Contact = () => {
                     </p>
                 </div>
 
-                {/* Form */}
+                <div className="contact-popup-action">
+                    <button className="popup-form-launch" type="button" onClick={() => setFormOpen(true)}>
+                        <MaterialIcon name="mail" />
+                        Send us a message
+                    </button>
+                </div>
+
                 {submitted ? (
                     <div className="contact-success">
                         <p><MaterialIcon name="check_circle" filled /> Thank you! Your message has been received. We'll get back to you soon.</p>
                     </div>
-                ) : (
+                ) : null}
+
+                <FormModal
+                    isOpen={formOpen}
+                    onClose={() => setFormOpen(false)}
+                    eyebrow="Travel support"
+                    title="Send us a message"
+                    description="Tell us what you need and our team will get back to you shortly."
+                    size="large"
+                >
                     <form className="contact-form" onSubmit={handleSubmit}>
                         <div className="contact-form-row">
                             <div className="contact-form-field">
@@ -96,7 +114,7 @@ const Contact = () => {
                             <button className="contact-submit-btn" type="submit">Submit</button>
                         </div>
                     </form>
-                )}
+                </FormModal>
             </div>
         </section>
     );

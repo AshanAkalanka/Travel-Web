@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import FormModal from "../../components/FormModal";
 
 const initialForm = {
     title: "",
@@ -23,6 +24,7 @@ const ManageLocations = () => {
     const [submitting, setSubmitting] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [categoryFilter, setCategoryFilter] = useState("all");
+    const [editorOpen, setEditorOpen] = useState(false);
 
     const fetchLocations = useCallback(async () => {
         setLoading(true);
@@ -49,6 +51,7 @@ const ManageLocations = () => {
             }
             setForm(initialForm);
             setEditId(null);
+            setEditorOpen(false);
             await fetchLocations();
         } finally {
             setSubmitting(false);
@@ -67,7 +70,7 @@ const ManageLocations = () => {
             priceFrom: loc.priceFrom || "",
             category: loc.category || "city"
         });
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setEditorOpen(true);
     };
 
     const cancelEdit = () => {
@@ -104,7 +107,13 @@ const ManageLocations = () => {
             description="Create, edit, and organize the destinations shown across the TravelGo experience."
             actions={<span className="admin-header-count"><strong>{locations.length}</strong> destinations</span>}
         >
-            <div className="admin-content-grid">
+            <div className="admin-popup-toolbar">
+                <button className="admin-primary-button" type="button" onClick={() => { cancelEdit(); setEditorOpen(true); }}>
+                    <MaterialIcon name="location_on" /> Add destination
+                </button>
+            </div>
+            <div className="admin-content-grid admin-popup-content-grid">
+                <FormModal isOpen={editorOpen} onClose={() => setEditorOpen(false)} eyebrow="Catalog management" title={editId ? "Update destination" : "Add destination"} description="Create the location details, pricing, category, and gallery." size="large">
                 <section className="admin-panel admin-editor-panel">
                     <div className="admin-panel-heading admin-editor-heading">
                         <div><span>{editId ? "Editing record" : "New record"}</span><h2>{editId ? "Update destination" : "Add destination"}</h2></div>
@@ -175,6 +184,7 @@ const ManageLocations = () => {
                         </div>
                     </form>
                 </section>
+                </FormModal>
 
                 <section className="admin-panel admin-catalog-panel">
                     <div className="admin-panel-heading">

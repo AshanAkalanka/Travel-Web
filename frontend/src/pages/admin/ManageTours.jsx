@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import FormModal from "../../components/FormModal";
 
 const initialForm = {
     location: "",
@@ -24,6 +25,7 @@ const ManageTours = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [editorOpen, setEditorOpen] = useState(false);
 
     const fetchData = useCallback(async () => {
         setLoading(true);
@@ -54,6 +56,7 @@ const ManageTours = () => {
             }
             setForm(initialForm);
             setEditId(null);
+            setEditorOpen(false);
             await fetchData();
         } finally {
             setSubmitting(false);
@@ -80,7 +83,7 @@ const ManageTours = () => {
             startDate: formattedDate,
             description: tour.description || ""
         });
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setEditorOpen(true);
     };
 
     const cancelEdit = () => {
@@ -116,7 +119,13 @@ const ManageTours = () => {
             description="Build itineraries, connect destinations, and control trip availability and pricing."
             actions={<span className="admin-header-count"><strong>{tours.length}</strong> tours</span>}
         >
-            <div className="admin-content-grid">
+            <div className="admin-popup-toolbar">
+                <button className="admin-primary-button" type="button" onClick={() => { cancelEdit(); setEditorOpen(true); }}>
+                    <MaterialIcon name="tour" /> Add tour
+                </button>
+            </div>
+            <div className="admin-content-grid admin-popup-content-grid">
+                <FormModal isOpen={editorOpen} onClose={() => setEditorOpen(false)} eyebrow="Inventory management" title={editId ? "Update tour" : "Add tour"} description="Build the itinerary, availability, pricing, and gallery." size="large">
                 <section className="admin-panel admin-editor-panel">
                     <div className="admin-panel-heading admin-editor-heading">
                         <div><span>{editId ? "Editing itinerary" : "New itinerary"}</span><h2>{editId ? "Update tour" : "Add tour"}</h2></div>
@@ -191,6 +200,7 @@ const ManageTours = () => {
                         </div>
                     </form>
                 </section>
+                </FormModal>
 
                 <section className="admin-panel admin-catalog-panel">
                     <div className="admin-panel-heading">

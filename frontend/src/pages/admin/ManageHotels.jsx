@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import FormModal from "../../components/FormModal";
 
 const initialForm = { name: "", city: "", country: "Sri Lanka", address: "", description: "", image: "", gallery: [], pricePerNight: "", rating: "4.5", reviewsCount: "0", availableRooms: "10", roomType: "Deluxe room", amenities: "Wi-Fi, Breakfast, Pool", featured: false };
 
@@ -13,22 +14,25 @@ const ManageHotels = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [editorOpen, setEditorOpen] = useState(false);
 
     const fetchHotels = useCallback(async () => { setLoading(true); try { const { data } = await api.get("/hotels"); setHotels(data); } finally { setLoading(false); } }, []);
     useEffect(() => { fetchHotels(); }, [fetchHotels]);
 
     const submit = async (event) => {
         event.preventDefault(); setSubmitting(true);
-        try { if (editId) await api.put(`/hotels/${editId}`, form); else await api.post("/hotels", form); setForm(initialForm); setEditId(null); await fetchHotels(); } finally { setSubmitting(false); }
+        try { if (editId) await api.put(`/hotels/${editId}`, form); else await api.post("/hotels", form); setForm(initialForm); setEditId(null); setEditorOpen(false); await fetchHotels(); } finally { setSubmitting(false); }
     };
-    const edit = (hotel) => { setEditId(hotel._id); setForm({ name: hotel.name || "", city: hotel.city || "", country: hotel.country || "Sri Lanka", address: hotel.address || "", description: hotel.description || "", image: hotel.image || "", gallery: hotel.gallery || [], pricePerNight: hotel.pricePerNight || "", rating: hotel.rating || "4.5", reviewsCount: hotel.reviewsCount || "0", availableRooms: hotel.availableRooms || "", roomType: hotel.roomType || "Deluxe room", amenities: (hotel.amenities || []).join(", "), featured: Boolean(hotel.featured) }); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    const edit = (hotel) => { setEditId(hotel._id); setForm({ name: hotel.name || "", city: hotel.city || "", country: hotel.country || "Sri Lanka", address: hotel.address || "", description: hotel.description || "", image: hotel.image || "", gallery: hotel.gallery || [], pricePerNight: hotel.pricePerNight || "", rating: hotel.rating || "4.5", reviewsCount: hotel.reviewsCount || "0", availableRooms: hotel.availableRooms || "", roomType: hotel.roomType || "Deluxe room", amenities: (hotel.amenities || []).join(", "), featured: Boolean(hotel.featured) }); setEditorOpen(true); };
     const remove = async (id) => { if (!window.confirm("Delete this hotel?")) return; await api.delete(`/hotels/${id}`); await fetchHotels(); };
     const handleImages = async (event) => { const files = Array.from(event.target.files || []); if (!files.length) return; const gallery = await Promise.all(files.map(fileToDataUrl)); setForm((current) => ({ ...current, image: gallery[0], gallery })); };
     const filtered = hotels.filter((hotel) => `${hotel.name} ${hotel.city} ${hotel.country}`.toLowerCase().includes(searchTerm.toLowerCase()));
 
     return (
         <AdminShell eyebrow="Stay inventory" title="Hotels" description="Create hotel pages, manage rooms, amenities, pricing, and featured stays." actions={<span className="admin-header-count"><strong>{hotels.length}</strong> hotels</span>}>
-            <div className="admin-content-grid">
+            <div className="admin-popup-toolbar"><button className="admin-primary-button" type="button" onClick={() => { setEditId(null); setForm(initialForm); setEditorOpen(true); }}><MaterialIcon name="hotel" /> Add hotel</button></div>
+            <div className="admin-content-grid admin-popup-content-grid">
+                <FormModal isOpen={editorOpen} onClose={() => setEditorOpen(false)} eyebrow="Stay inventory" title={editId ? "Update hotel" : "Add hotel"} description="Manage rooms, amenities, pricing, and gallery details." size="large">
                 <section className="admin-panel admin-editor-panel"><div className="admin-panel-heading admin-editor-heading"><div><span>{editId ? "Editing property" : "New property"}</span><h2>{editId ? "Update hotel" : "Add hotel"}</h2></div>{editId && <button className="admin-text-button" type="button" onClick={() => { setEditId(null); setForm(initialForm); }}>Cancel edit</button>}</div>
                     <form className="admin-editor-form" onSubmit={submit}>
                         <div className="form-group"><label>Hotel name</label><input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="E.g., Ocean View Resort" /></div>
@@ -46,6 +50,7 @@ const ManageHotels = () => {
                         <div className="form-actions"><button className="admin-primary-button" disabled={submitting}>{submitting ? "Saving..." : editId ? "Update hotel" : "Add hotel"}</button></div>
                     </form>
                 </section>
+                </FormModal>
 
                 <section className="admin-panel admin-catalog-panel"><div className="admin-panel-heading"><div><span>Hotel inventory</span><h2>Available properties</h2></div><strong>{filtered.length} shown</strong></div><div className="admin-filter-bar admin-filter-bar-single"><label className="admin-search-field"><MaterialIcon name="search" /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search hotels or cities..." /></label></div>
                     <div className="admin-record-list">{filtered.map((hotel) => <article className="admin-record-card" key={hotel._id}><div className="admin-record-media">{hotel.image ? <img src={hotel.image} alt="" /> : <AdminIcon name="hotels" />}</div><div className="admin-record-copy"><div className="admin-record-title"><h3>{hotel.name}</h3>{hotel.featured && <span className="admin-record-pill">Featured</span>}</div><p>{hotel.city}, {hotel.country}</p><div className="admin-record-meta admin-record-meta-tour"><span><small>Nightly</small><strong>${hotel.pricePerNight}</strong></span><span><small>Rooms</small><strong>{hotel.availableRooms}</strong></span><span><small>Rating</small><strong>{hotel.rating} / 5</strong></span></div></div><div className="admin-record-actions"><button className="admin-icon-button" onClick={() => edit(hotel)} aria-label={`Edit ${hotel.name}`}><MaterialIcon name="edit" /></button><button className="admin-icon-button admin-icon-danger" onClick={() => remove(hotel._id)} aria-label={`Delete ${hotel.name}`}><MaterialIcon name="delete" /></button></div></article>)}</div>

@@ -4,6 +4,7 @@ import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import RatingStars from "../components/RatingStars";
 import MaterialIcon from "../components/MaterialIcon";
+import FormModal from "../components/FormModal";
 
 const TourDetails = () => {
     const { id } = useParams();
@@ -18,6 +19,8 @@ const TourDetails = () => {
     });
     const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
     const [hoverRating, setHoverRating] = useState(0);
+    const [bookingOpen, setBookingOpen] = useState(false);
+    const [reviewOpen, setReviewOpen] = useState(false);
 
     const fetchTour = useCallback(async () => {
         setLoading(true);
@@ -94,6 +97,7 @@ const TourDetails = () => {
             const { data } = await api.post(`/tours/${tour._id}/reviews`, reviewForm);
             setTour(data);
             setReviewForm({ rating: 5, comment: "" });
+            setReviewOpen(false);
         } catch (error) {
             alert(error.response?.data?.message || "Unable to save review");
         }
@@ -171,44 +175,60 @@ const TourDetails = () => {
                     </div>
 
                     <aside className="booking-sidebar">
-                        <form className="details-panel details-panel-light sticky-panel" onSubmit={handleBooking}>
+                        <div className="details-panel details-panel-light sticky-panel">
                             <h3>Book this tour</h3>
-                            <p className="booking-panel-copy">Choose your date and group size. You will confirm payment on the next page.</p>
-                            <label className="profile-field">
-                                <span>Travel date</span>
-                                <input
-                                    type="date"
-                                    value={bookingForm.travelDate}
-                                    onChange={(e) => setBookingForm((current) => ({ ...current, travelDate: e.target.value }))}
-                                />
-                            </label>
-                            <label className="profile-field">
-                                <span>Travelers</span>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    max={tour.availableSlots}
-                                    value={bookingForm.travelers}
-                                    onChange={(e) => setBookingForm((current) => ({ ...current, travelers: e.target.value }))}
-                                />
-                            </label>
-                            <label className="profile-field">
-                                <span>Payment method</span>
-                                <select
-                                    value={bookingForm.paymentMethod}
-                                    onChange={(e) => setBookingForm((current) => ({ ...current, paymentMethod: e.target.value }))}
-                                >
-                                    <option value="card">Credit / Debit Card</option>
-                                </select>
-                            </label>
+                            <p className="booking-panel-copy">Choose your date and group size in a quick booking popup.</p>
                             <div className="payment-box">
-                                <strong>Total</strong>
-                                <span>${Number(bookingForm.travelers || 0) * tour.price}</span>
+                                <strong>From</strong>
+                                <span>${tour.price} / person</span>
                             </div>
-                            <button className="btn" type="submit">Continue to Payment</button>
-                        </form>
+                            <button className="btn" type="button" onClick={() => setBookingOpen(true)}>Plan this tour</button>
+                        </div>
                     </aside>
                 </div>
+
+                <FormModal
+                    isOpen={bookingOpen}
+                    onClose={() => setBookingOpen(false)}
+                    eyebrow="Tour booking"
+                    title={tour.title}
+                    description="Choose your date and group size. You will confirm payment on the next page."
+                >
+                    <form className="tour-popup-booking-form" onSubmit={handleBooking}>
+                        <label className="profile-field">
+                            <span>Travel date</span>
+                            <input
+                                type="date"
+                                value={bookingForm.travelDate}
+                                onChange={(e) => setBookingForm((current) => ({ ...current, travelDate: e.target.value }))}
+                            />
+                        </label>
+                        <label className="profile-field">
+                            <span>Travelers</span>
+                            <input
+                                type="number"
+                                min="1"
+                                max={tour.availableSlots}
+                                value={bookingForm.travelers}
+                                onChange={(e) => setBookingForm((current) => ({ ...current, travelers: e.target.value }))}
+                            />
+                        </label>
+                        <label className="profile-field">
+                            <span>Payment method</span>
+                            <select
+                                value={bookingForm.paymentMethod}
+                                onChange={(e) => setBookingForm((current) => ({ ...current, paymentMethod: e.target.value }))}
+                            >
+                                <option value="card">Credit / Debit Card</option>
+                            </select>
+                        </label>
+                        <div className="payment-box">
+                            <strong>Total</strong>
+                            <span>${Number(bookingForm.travelers || 0) * tour.price}</span>
+                        </div>
+                        <button className="btn" type="submit">Continue to payment</button>
+                    </form>
+                </FormModal>
 
                 {gallery.length > 1 && (
                     <div className="gallery-section compact-gallery-section">
@@ -224,7 +244,21 @@ const TourDetails = () => {
                 )}
 
                 <div className="details-panel details-panel-light reviews-panel">
-                    <h3>Reviews & Ratings</h3>
+                    <div className="reviews-panel-heading">
+                        <h3>Reviews & Ratings</h3>
+                        <button className="popup-form-launch" type="button" onClick={() => setReviewOpen(true)}>
+                            <MaterialIcon name="star" />
+                            Write a review
+                        </button>
+                    </div>
+                    <FormModal
+                        isOpen={reviewOpen}
+                        onClose={() => setReviewOpen(false)}
+                        eyebrow="Share your experience"
+                        title="Write a review"
+                        description="Your feedback helps other travelers choose with confidence."
+                        size="small"
+                    >
                     <form className="review-form" onSubmit={handleReview}>
                         <div className="star-rating-input">
                             <span className="star-rating-label">Your rating</span>
@@ -256,6 +290,7 @@ const TourDetails = () => {
                         />
                         <button className="btn small" type="submit">Submit Review</button>
                     </form>
+                    </FormModal>
 
                     <div className="review-list grid-2">
                         {tour.reviews?.length ? tour.reviews.map((review) => (
