@@ -41,16 +41,12 @@ const Login = () => {
             <div className="auth-experience-overlay" />
             <div className="auth-experience-layout">
                 <div className="auth-story">
-                    <span className="auth-story-kicker">
-                        <MaterialIcon name="auto_awesome" />
-                        Your journeys, one place
-                    </span>
+                    <Link to="/" className="auth-story-kicker">
+                        <MaterialIcon name="arrow_back" />
+                        Back to Home
+                    </Link>
                     <h1>Welcome back to your next adventure.</h1>
                     <p>Sign in to manage bookings, revisit saved tours, and keep every travel detail close at hand.</p>
-                    <div className="auth-story-proof">
-                        <span className="auth-proof-avatars"><i>A</i><i>M</i><i>J</i></span>
-                        <span><strong>10,000+ travellers</strong><small>planning better trips with TravelGo</small></span>
-                    </div>
                 </div>
 
                 <div className="auth-card-wrap">

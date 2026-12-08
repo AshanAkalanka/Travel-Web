@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import api from "./api/axios";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/HomeModern";
@@ -33,11 +35,31 @@ function App() {
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
 
+  useEffect(() => {
+    const warmCatalog = () => {
+      api.get("/locations").catch(() => {});
+      api.get("/locations?sort=newest").catch(() => {});
+      api.get("/tours").catch(() => {});
+      api.get("/tours?sort=newest").catch(() => {});
+      api.get("/hotels").catch(() => {});
+      api.get("/hotels", { params: { sort: "recommended" } }).catch(() => {});
+    };
+
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warmCatalog, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const timer = window.setTimeout(warmCatalog, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
       <div className={`app-shell${isAuthPage ? " app-shell-auth" : ""}`}>
         <ScrollToTop />
-        <Navbar />
+        {!isAuthPage && <Navbar />}
         <main className="app-main">
+          <div className="page-transition-stage" key={pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/locations" element={<Locations />} />
@@ -143,6 +165,7 @@ function App() {
                 }
             />
           </Routes>
+          </div>
         </main>
         {!isAuthPage && !isAdminPage && <Footer />}
       </div>

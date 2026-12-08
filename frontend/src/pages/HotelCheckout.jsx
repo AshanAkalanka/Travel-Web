@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import api from "../api/axios";
+import Price from "../components/Price";
 
 const formatCardNumber = (value) => value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim();
 const formatExpiry = (value) => { const digits = value.replace(/\D/g, "").slice(0, 4); return digits.length <= 2 ? digits : `${digits.slice(0, 2)}/${digits.slice(2)}`; };
@@ -45,7 +46,7 @@ const HotelCheckout = () => {
                         <div className="payment-card-row"><label className="profile-field"><span>Expiry</span><input inputMode="numeric" placeholder="MM/YY" value={paymentForm.expiry} onChange={(event) => setPaymentForm({ ...paymentForm, expiry: formatExpiry(event.target.value) })} /></label><label className="profile-field"><span>CVV</span><input type="password" inputMode="numeric" placeholder="123" value={paymentForm.cvv} onChange={(event) => setPaymentForm({ ...paymentForm, cvv: event.target.value.replace(/\D/g, "").slice(0, 4) })} /></label></div>
                     </div><button className="btn" disabled={processing}>{processing ? "Processing payment..." : "Pay and reserve"}</button>
                 </form>
-                <aside className="details-panel details-panel-light checkout-summary"><img className="hotel-checkout-image" src={hotel.image} alt={hotel.name} /><h3>{hotel.name}</h3><div className="meta-list"><p><strong>Location</strong> {hotel.city}, {hotel.country}</p><p><strong>Dates</strong> {new Date(details.checkIn).toLocaleDateString()} – {new Date(details.checkOut).toLocaleDateString()}</p><p><strong>Stay</strong> {nights} nights, {details.rooms} rooms</p><p><strong>Guests</strong> {details.guests}</p></div><div className="payment-box"><strong>Total</strong><span>${nights * details.rooms * hotel.pricePerNight}</span></div><Link to={`/hotels/${id}`} className="btn btn-secondary checkout-back-link">Back to hotel</Link></aside>
+                <aside className="details-panel details-panel-light checkout-summary"><img className="hotel-checkout-image" src={hotel.image} alt={hotel.name} /><h3>{hotel.name}</h3><div className="meta-list"><p><strong>Location</strong> {hotel.city}, {hotel.country}</p><p><strong>Dates</strong> {new Date(details.checkIn).toLocaleDateString()} – {new Date(details.checkOut).toLocaleDateString()}</p><p><strong>Stay</strong> {nights} nights, {details.rooms} rooms</p><p><strong>Guests</strong> {details.guests}</p></div><div className="payment-box"><strong>Total</strong><span><Price amount={nights * details.rooms * hotel.pricePerNight} /></span></div><Link to={`/hotels/${id}`} className="btn btn-secondary checkout-back-link">Back to hotel</Link></aside>
             </div>
         </div></section>
     );

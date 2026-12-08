@@ -1,5 +1,15 @@
 const mongoose = require("mongoose");
 
+const hotelReviewSchema = new mongoose.Schema(
+    {
+        user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        userName: { type: String, required: true, trim: true },
+        rating: { type: Number, required: true, min: 1, max: 5 },
+        comment: { type: String, trim: true, default: "" }
+    },
+    { timestamps: true }
+);
+
 const hotelSchema = new mongoose.Schema(
     {
         name: { type: String, required: true, trim: true },
@@ -15,6 +25,7 @@ const hotelSchema = new mongoose.Schema(
         availableRooms: { type: Number, default: 10, min: 0 },
         roomType: { type: String, default: "Deluxe room", trim: true },
         amenities: { type: [String], default: [] },
+        reviews: { type: [hotelReviewSchema], default: [] },
         featured: { type: Boolean, default: false }
     },
     { timestamps: true }

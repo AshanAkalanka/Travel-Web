@@ -18,7 +18,7 @@ const LocationCard = ({ location }) => {
     return (
         <Link to={`/locations/${location._id}`} className="loc-card">
             <div className="loc-card-img-wrap">
-                <img src={location.image} alt={location.title} className="loc-card-img" />
+                <img src={location.image} alt={location.title} className="loc-card-img" loading="lazy" decoding="async" />
                 <div className="loc-card-overlay">
                     <p className="loc-card-title">{location.title}</p>
                     <p className="loc-card-sub">{location.city}, {location.country}</p>

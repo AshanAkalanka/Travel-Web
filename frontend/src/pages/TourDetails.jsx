@@ -5,25 +5,57 @@ import useAuth from "../context/useAuth";
 import RatingStars from "../components/RatingStars";
 import MaterialIcon from "../components/MaterialIcon";
 import FormModal from "../components/FormModal";
+import Dropdown from "../components/Dropdown";
+import Price from "../components/Price";
+import CustomerReviews from "../components/CustomerReviews";
 
 const TourDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { userInfo, setUserInfo } = useAuth();
-    const [tour, setTour] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [tour, setTour] = useState(() => (
+        api.peekCache(`/tours/${id}`) ||
+        api.peekCache("/tours")?.find((item) => item._id === id) ||
+        null
+    ));
+    const [loading, setLoading] = useState(() => !(
+        api.peekCache(`/tours/${id}`) ||
+        api.peekCache("/tours")?.some((item) => item._id === id)
+    ));
     const [bookingForm, setBookingForm] = useState({
         travelers: 1,
         travelDate: "",
-        paymentMethod: "card"
+        paymentMethod: "card",
+        language: "English"
     });
-    const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
-    const [hoverRating, setHoverRating] = useState(0);
     const [bookingOpen, setBookingOpen] = useState(false);
-    const [reviewOpen, setReviewOpen] = useState(false);
+    const [shareCopied, setShareCopied] = useState(false);
+
+    const handleShare = async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: tour?.title || "Tour details",
+                    url: window.location.href
+                });
+            } else {
+                await navigator.clipboard.writeText(window.location.href);
+                setShareCopied(true);
+                setTimeout(() => setShareCopied(false), 2200);
+            }
+        } catch {
+            // share cancelled or error
+        }
+    };
 
     const fetchTour = useCallback(async () => {
-        setLoading(true);
+        const cached = api.peekCache(`/tours/${id}`) || api.peekCache("/tours")?.find((item) => item._id === id);
+        if (cached) {
+            setTour((prev) => prev || cached);
+            setLoading(false);
+        } else {
+            setLoading(true);
+        }
         try {
             const { data } = await api.get(`/tours/${id}`);
             setTour(data);
@@ -86,20 +118,38 @@ const TourDetails = () => {
         navigate(`/checkout/${tour._id}?${params.toString()}`);
     };
 
-    const handleReview = async (e) => {
-        e.preventDefault();
+    const handleAddReview = async (formData) => {
         if (!userInfo) {
             navigate("/login");
             return;
         }
 
         try {
-            const { data } = await api.post(`/tours/${tour._id}/reviews`, reviewForm);
+            const { data } = await api.post(`/tours/${tour._id}/reviews`, formData);
             setTour(data);
-            setReviewForm({ rating: 5, comment: "" });
-            setReviewOpen(false);
         } catch (error) {
             alert(error.response?.data?.message || "Unable to save review");
+            throw error;
+        }
+    };
+
+    const handleEditReview = async (reviewId, formData) => {
+        try {
+            const { data } = await api.put(`/tours/${tour._id}/reviews/${reviewId}`, formData);
+            setTour(data);
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to update review");
+            throw error;
+        }
+    };
+
+    const handleDeleteReview = async (reviewId) => {
+        try {
+            const { data } = await api.delete(`/tours/${tour._id}/reviews/${reviewId}`);
+            setTour(data);
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to delete review");
+            throw error;
         }
     };
 
@@ -137,38 +187,43 @@ const TourDetails = () => {
 
                 <div className="tour-details-layout">
                     <div className="tour-details-main">
-                        <div className="details-panel details-panel-light">
+                        <div className="details-panel details-panel-light tour-main-panel">
                             {heroImage && (
                                 <div className="tour-detail-hero-image">
                                     <img src={heroImage} alt={tour.title} />
-                                    <span>{tour.duration || "Curated tour"}</span>
+                                    <span className="tour-hero-duration-badge">
+                                        <MaterialIcon name="schedule" />
+                                        {tour.duration || "Curated tour"}
+                                    </span>
                                 </div>
                             )}
-                            <div className="tour-summary-row">
-                                <RatingStars value={tour.averageRating} count={tour.reviewsCount} />
-                                <button
-                                    type="button"
-                                    className={`favorite-btn inline-favorite ${isFavorite ? "favorite-btn-active" : ""}`}
-                                    onClick={handleFavorite}
-                                >
-                                    <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} className="favorite-heart-icon" />
-                                    {isFavorite ? "Saved" : "Save"}
-                                </button>
-                            </div>
-                            <h3 className="tour-overview-title">About this experience</h3>
-                            <p className="details-copy details-copy-dark">{tour.description}</p>
-                            <div className="details-stats details-stats-light">
-                                <div className="stat-box stat-box-light">
-                                    <span>Price</span>
-                                    <strong>${tour.price} <small>/ person</small></strong>
+                            <div className="tour-main-content">
+                                <div className="tour-summary-row">
+                                    <RatingStars value={tour.averageRating} count={tour.reviewsCount} />
+                                    <button
+                                        type="button"
+                                        className={`favorite-btn inline-favorite ${isFavorite ? "favorite-btn-active" : ""}`}
+                                        onClick={handleFavorite}
+                                    >
+                                        <MaterialIcon name={isFavorite ? "favorite" : "favorite_border"} filled={isFavorite} className="favorite-heart-icon" />
+                                        {isFavorite ? "Saved" : "Save"}
+                                    </button>
                                 </div>
-                                <div className="stat-box stat-box-light">
-                                    <span>Slots left</span>
-                                    <strong>{tour.availableSlots}</strong>
-                                </div>
-                                <div className="stat-box stat-box-light">
-                                    <span>Duration</span>
-                                    <strong>{tour.duration || "Flexible"}</strong>
+                                <h3 className="tour-overview-title">About this experience</h3>
+                                <p className="details-copy details-copy-dark">{tour.description}</p>
+                                <div className="details-stats details-stats-light">
+                                    <div className="stat-box stat-box-light">
+                                        <span>Price</span>
+                                        <strong><Price amount={tour.price} /> <small>/ person</small></strong>
+                                    </div>
+                                    <div className="stat-box stat-box-light">
+                                        <span>Slots left</span>
+                                        <strong>{tour.availableSlots}</strong>
+                                    </div>
+                                    <div className="stat-box stat-box-light">
+                                        <span>Duration</span>
+                                        <strong>{tour.duration || "Flexible"}</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -180,9 +235,37 @@ const TourDetails = () => {
                             <p className="booking-panel-copy">Choose your date and group size in a quick booking popup.</p>
                             <div className="payment-box">
                                 <strong>From</strong>
-                                <span>${tour.price} / person</span>
+                                <span><Price amount={tour.price} /> / person</span>
                             </div>
                             <button className="btn" type="button" onClick={() => setBookingOpen(true)}>Plan this tour</button>
+
+                            {/* Free cancellation & Reserve now & pay later */}
+                            <div className="tour-guarantees-under">
+                                <div className="tour-guarantee-row">
+                                    <span className="tour-guarantee-icon" aria-hidden="true">
+                                        <MaterialIcon name="check_circle" />
+                                    </span>
+                                    <div className="tour-guarantee-body">
+                                        <strong className="tour-guarantee-title">Free cancellation</strong>
+                                        <p>Cancel up to 24 hours in advance for a full refund</p>
+                                    </div>
+                                </div>
+
+                                <div className="tour-guarantee-row">
+                                    <span className="tour-guarantee-icon" aria-hidden="true">
+                                        <MaterialIcon name="check_circle" />
+                                    </span>
+                                    <div className="tour-guarantee-body">
+                                        <strong className="tour-guarantee-title">
+                                            Reserve now & pay later
+                                            <span className="tour-guarantee-info" title="Keep your travel plans flexible — book your spot and pay nothing today">
+                                                <MaterialIcon name="info_outline" />
+                                            </span>
+                                        </strong>
+                                        <p>Keep your travel plans flexible — book your spot and pay nothing today</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </aside>
                 </div>
@@ -215,16 +298,17 @@ const TourDetails = () => {
                         </label>
                         <label className="profile-field">
                             <span>Payment method</span>
-                            <select
+                            <Dropdown
                                 value={bookingForm.paymentMethod}
                                 onChange={(e) => setBookingForm((current) => ({ ...current, paymentMethod: e.target.value }))}
-                            >
-                                <option value="card">Credit / Debit Card</option>
-                            </select>
+                                name="paymentMethod"
+                                ariaLabel="Payment method"
+                                options={[{ value: "card", label: "Credit / Debit Card" }]}
+                            />
                         </label>
                         <div className="payment-box">
                             <strong>Total</strong>
-                            <span>${Number(bookingForm.travelers || 0) * tour.price}</span>
+                            <span><Price amount={Number(bookingForm.travelers || 0) * tour.price} /></span>
                         </div>
                         <button className="btn" type="submit">Continue to payment</button>
                     </form>
@@ -243,72 +327,19 @@ const TourDetails = () => {
                     </div>
                 )}
 
-                <div className="details-panel details-panel-light reviews-panel">
-                    <div className="reviews-panel-heading">
-                        <h3>Reviews & Ratings</h3>
-                        <button className="popup-form-launch" type="button" onClick={() => setReviewOpen(true)}>
-                            <MaterialIcon name="star" />
-                            Write a review
-                        </button>
-                    </div>
-                    <FormModal
-                        isOpen={reviewOpen}
-                        onClose={() => setReviewOpen(false)}
-                        eyebrow="Share your experience"
-                        title="Write a review"
-                        description="Your feedback helps other travelers choose with confidence."
-                        size="small"
-                    >
-                    <form className="review-form" onSubmit={handleReview}>
-                        <div className="star-rating-input">
-                            <span className="star-rating-label">Your rating</span>
-                            <div className="star-rating-row">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <button
-                                        key={star}
-                                        type="button"
-                                        className={`star-btn ${
-                                            (hoverRating || reviewForm.rating) >= star ? "star-btn-active" : ""
-                                        }`}
-                                        onClick={() => setReviewForm((c) => ({ ...c, rating: star }))}
-                                        onMouseEnter={() => setHoverRating(star)}
-                                        onMouseLeave={() => setHoverRating(0)}
-                                        aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-                                    >
-                                        <MaterialIcon name="star" filled={(hoverRating || reviewForm.rating) >= star} />
-                                    </button>
-                                ))}
-                                <span className="star-rating-count">
-                                    {hoverRating || reviewForm.rating} / 5
-                                </span>
-                            </div>
-                        </div>
-                        <textarea
-                            placeholder="Share what you loved about this tour"
-                            value={reviewForm.comment}
-                            onChange={(e) => setReviewForm((current) => ({ ...current, comment: e.target.value }))}
-                        />
-                        <button className="btn small" type="submit">Submit Review</button>
-                    </form>
-                    </FormModal>
-
-                    <div className="review-list grid-2">
-                        {tour.reviews?.length ? tour.reviews.map((review) => (
-                            <article className="review-card" key={review._id}>
-                                <div className="card-topline">
-                                    <strong>{review.userName}</strong>
-                                    <RatingStars value={review.rating} size="small" />
-                                </div>
-                                <p className="muted-dark">{review.comment || "Great tour experience."}</p>
-                            </article>
-                        )) : (
-                            <div className="empty-state light-empty-state">
-                                <h3>No reviews yet</h3>
-                                <p>Be the first traveler to rate this experience.</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                {/* Customer Reviews Section (Matching Reference Images with Yellow Stars) */}
+                <CustomerReviews
+                    title="Customer reviews"
+                    subtitle="Overall rating"
+                    rating={tour.averageRating || 0}
+                    reviewsCount={tour.reviewsCount || tour.reviews?.length || 0}
+                    reviews={tour.reviews}
+                    itemType="tour"
+                    itemName={tour.title}
+                    onSubmitReview={handleAddReview}
+                    onEditReview={handleEditReview}
+                    onDeleteReview={handleDeleteReview}
+                />
             </div>
         </section>
     );

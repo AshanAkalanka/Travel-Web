@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import useAuth from "../context/useAuth";
 import MaterialIcon from "./MaterialIcon";
 
@@ -10,7 +10,6 @@ const AdminIcon = ({ name }) => {
         hotels: "hotel",
         bookings: "calendar_month",
         users: "group",
-        external: "open_in_new",
         shield: "shield"
     };
 
@@ -57,7 +56,6 @@ const AdminShell = ({ eyebrow, title, description, actions, children }) => {
                             <span>{userInfo?.name?.charAt(0)?.toUpperCase() || "A"}</span>
                             <div><strong>{userInfo?.name || "Administrator"}</strong><small>{userInfo?.email || "Secure access"}</small></div>
                         </div>
-                        <Link to="/" className="admin-view-site">View live website <AdminIcon name="external" /></Link>
                     </div>
                 </aside>
 

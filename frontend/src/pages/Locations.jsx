@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/axios";
 import LocationCard from "../components/LocationCard";
+import Dropdown from "../components/Dropdown";
 import { useSearchParams } from "react-router-dom";
 
 const initialFilters = {
@@ -14,26 +15,36 @@ const initialFilters = {
 
 const Locations = () => {
     const [searchParams] = useSearchParams();
-    const [locations, setLocations] = useState([]);
     const [filters, setFilters] = useState(() => ({ ...initialFilters, search: searchParams.get("search") || "" }));
-    const [loading, setLoading] = useState(true);
+    const [locations, setLocations] = useState(() => api.peekCache("/locations?sort=newest") || api.peekCache("/locations") || []);
+    const [loading, setLoading] = useState(() => !(api.peekCache("/locations?sort=newest") || api.peekCache("/locations")));
 
     const fetchLocations = useCallback(async () => {
-        setLoading(true);
+        const params = new URLSearchParams();
+        Object.entries(filters).forEach(([key, value]) => {
+            if (value) params.set(key, value);
+        });
+        const url = `/locations?${params.toString()}`;
+        const cached = api.peekCache(url);
+        if (cached) {
+            setLocations(cached);
+            setLoading(false);
+            return;
+        }
+        setLoading((prev) => prev && locations.length === 0);
         try {
-            const params = new URLSearchParams();
-            Object.entries(filters).forEach(([key, value]) => {
-                if (value) params.set(key, value);
-            });
-            const { data } = await api.get(`/locations?${params.toString()}`);
+            const { data } = await api.get(url);
             setLocations(data);
         } finally {
             setLoading(false);
         }
-    }, [filters]);
+    }, [filters, locations.length]);
 
     useEffect(() => {
-        fetchLocations();
+        const timer = setTimeout(() => {
+            fetchLocations();
+        }, 120);
+        return () => clearTimeout(timer);
     }, [fetchLocations]);
 
     const updateFilter = (field) => (e) => {
@@ -59,14 +70,20 @@ const Locations = () => {
                             value={filters.search}
                             onChange={updateFilter("search")}
                         />
-                        <select value={filters.category} onChange={updateFilter("category")}>
-                            <option value="">All Categories</option>
-                            <option value="beach">Beach</option>
-                            <option value="mountain">Mountain</option>
-                            <option value="city">City</option>
-                            <option value="adventure">Adventure</option>
-                            <option value="culture">Culture</option>
-                        </select>
+                        <Dropdown
+                            value={filters.category}
+                            onChange={updateFilter("category")}
+                            name="category"
+                            placeholder="All Categories"
+                            options={[
+                                { value: "", label: "All Categories" },
+                                { value: "beach", label: "Beach" },
+                                { value: "mountain", label: "Mountain" },
+                                { value: "city", label: "City" },
+                                { value: "adventure", label: "Adventure" },
+                                { value: "culture", label: "Culture" }
+                            ]}
+                        />
                         <input
                             type="text"
                             placeholder="Country"
@@ -85,12 +102,17 @@ const Locations = () => {
                             value={filters.maxPrice}
                             onChange={updateFilter("maxPrice")}
                         />
-                        <select value={filters.sort} onChange={updateFilter("sort")}>
-                            <option value="newest">Newest</option>
-                            <option value="priceAsc">Price: low to high</option>
-                            <option value="priceDesc">Price: high to low</option>
-                            <option value="titleAsc">Name A-Z</option>
-                        </select>
+                        <Dropdown
+                            value={filters.sort}
+                            onChange={updateFilter("sort")}
+                            name="sort"
+                            options={[
+                                { value: "newest", label: "Newest" },
+                                { value: "priceAsc", label: "Price: low to high" },
+                                { value: "priceDesc", label: "Price: high to low" },
+                                { value: "titleAsc", label: "Name A-Z" }
+                            ]}
+                        />
                         <button type="button" className="btn" onClick={fetchLocations}>Search</button>
                     </div>
                 </div>

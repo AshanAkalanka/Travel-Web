@@ -65,10 +65,10 @@ const Register = () => {
             <div className="auth-experience-overlay" />
             <div className="auth-experience-layout">
                 <div className="auth-story">
-                    <span className="auth-story-kicker">
-                        <MaterialIcon name="verified_user" />
-                        Start travelling smarter
-                    </span>
+                    <Link to="/" className="auth-story-kicker">
+                        <MaterialIcon name="arrow_back" />
+                        Back to Home
+                    </Link>
                     <h1>One account. A world of possibilities.</h1>
                     <p>Save inspiring places, reserve memorable tours, and manage your travel plans without the usual complexity.</p>
                     <ul className="auth-story-list">

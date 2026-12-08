@@ -1,10 +1,180 @@
-const MaterialIcon = ({ name, filled = false, className = "" }) => (
-    <span
-        className={`material-symbols-outlined material-icon${filled ? " material-icon-filled" : ""}${className ? ` ${className}` : ""}`}
-        aria-hidden="true"
-    >
-        {name}
-    </span>
-);
+import {
+    FaArrowLeft,
+    FaArrowRight,
+    FaChevronLeft,
+    FaChevronRight,
+    FaChevronDown,
+    FaChevronUp,
+    FaMagic,
+    FaCompass,
+    FaCheck,
+    FaCheckCircle,
+    FaRegCheckCircle,
+    FaShieldAlt,
+    FaCalendarAlt,
+    FaMapMarkerAlt,
+    FaHotel,
+    FaSuitcaseRolling,
+    FaPlaneDeparture,
+    FaUsers,
+    FaUser,
+    FaUtensils,
+    FaExternalLinkAlt,
+    FaHeart,
+    FaRegHeart,
+    FaStar,
+    FaRegStar,
+    FaSearch,
+    FaEnvelope,
+    FaLock,
+    FaEye,
+    FaEyeSlash,
+    FaCreditCard,
+    FaCamera,
+    FaTimes,
+    FaTrash,
+    FaEdit,
+    FaChartPie,
+    FaChartLine,
+    FaChartBar,
+    FaThLarge,
+    FaCity,
+    FaSortAmountDown,
+    FaFingerprint,
+    FaLandmark,
+    FaTree,
+    FaUmbrellaBeach,
+    FaMap,
+    FaWifi,
+    FaSwimmingPool,
+    FaParking,
+    FaSpa,
+    FaPlus,
+    FaPhoneAlt,
+    FaClock,
+    FaInfoCircle,
+    FaSignOutAlt,
+    FaKey,
+    FaIdBadge,
+    FaExclamationCircle,
+    FaSave,
+    FaThumbsUp,
+    FaRegThumbsUp,
+    FaEllipsisH,
+    FaLanguage,
+    FaShareSquare,
+    FaFlag
+} from "react-icons/fa";
+
+const iconMap = {
+    flag: FaFlag,
+    report: FaFlag,
+    save: FaSave,
+    arrow_back: FaArrowLeft,
+    arrow_forward: FaArrowRight,
+    chevron_left: FaChevronLeft,
+    chevron_right: FaChevronRight,
+    expand_more: FaChevronDown,
+    expand_less: FaChevronUp,
+    auto_awesome: FaMagic,
+    travel_explore: FaCompass,
+    check: FaCheck,
+    check_circle: FaRegCheckCircle,
+    verified_user: FaShieldAlt,
+    shield: FaShieldAlt,
+    calendar_month: FaCalendarAlt,
+    bookings: FaCalendarAlt,
+    location_on: FaMapMarkerAlt,
+    location: FaMapMarkerAlt,
+    locations: FaMapMarkerAlt,
+    hotel: FaHotel,
+    hotels: FaHotel,
+    luggage: FaSuitcaseRolling,
+    tour: FaSuitcaseRolling,
+    tours: FaSuitcaseRolling,
+    flight_takeoff: FaPlaneDeparture,
+    groups: FaUsers,
+    group: FaUsers,
+    users: FaUsers,
+    travelers: FaUsers,
+    person: FaUser,
+    restaurant: FaUtensils,
+    open_in_new: FaExternalLinkAlt,
+    favorite: FaHeart,
+    favorite_border: FaRegHeart,
+    star: FaStar,
+    search: FaSearch,
+    mail: FaEnvelope,
+    lock: FaLock,
+    visibility: FaEye,
+    visibility_off: FaEyeSlash,
+    payments: FaCreditCard,
+    currency: FaCreditCard,
+    photo_camera: FaCamera,
+    close: FaTimes,
+    delete: FaTrash,
+    edit: FaEdit,
+    dashboard: FaChartPie,
+    analytics: FaChartBar,
+    chart: FaChartBar,
+    trend: FaChartLine,
+    pie: FaChartPie,
+    category: FaThLarge,
+    city: FaCity,
+    sort: FaSortAmountDown,
+    minRating: FaStar,
+    fingerprint: FaFingerprint,
+    logout: FaSignOutAlt,
+    sign_out: FaSignOutAlt,
+    account_balance: FaLandmark,
+    nature: FaTree,
+    beach_access: FaUmbrellaBeach,
+    map: FaMap,
+    wifi: FaWifi,
+    pool: FaSwimmingPool,
+    local_parking: FaParking,
+    spa: FaSpa,
+    add: FaPlus,
+    phone: FaPhoneAlt,
+    call: FaPhoneAlt,
+    schedule: FaClock,
+    access_time: FaClock,
+    info: FaInfoCircle,
+    info_outline: FaInfoCircle,
+    error: FaExclamationCircle,
+    person_outline: FaUser,
+    mail_outline: FaEnvelope,
+    lock_outline: FaLock,
+    vpn_key: FaKey,
+    key: FaKey,
+    badge: FaIdBadge,
+    thumb_up: FaThumbsUp,
+    thumbs_up: FaThumbsUp,
+    more_horiz: FaEllipsisH,
+    translate: FaLanguage,
+    share: FaShareSquare
+};
+
+const MaterialIcon = ({ name, filled = false, className = "" }) => {
+    let IconComponent = iconMap[name] || FaCheckCircle;
+    if (name === "star") {
+        IconComponent = filled ? FaStar : FaRegStar;
+    } else if (name === "favorite" || name === "favorite_border") {
+        IconComponent = filled || name === "favorite" ? FaHeart : FaRegHeart;
+    } else if (name === "check_circle" && filled) {
+        IconComponent = FaCheckCircle;
+    } else if (name === "thumb_up" || name === "thumbs_up") {
+        IconComponent = filled ? FaThumbsUp : FaRegThumbsUp;
+    }
+
+    return (
+        <span
+            className={`material-icon${filled ? " material-icon-filled" : ""}${className ? ` ${className}` : ""}`}
+            aria-hidden="true"
+        >
+            <IconComponent />
+        </span>
+    );
+};
 
 export default MaterialIcon;

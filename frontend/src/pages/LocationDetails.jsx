@@ -3,20 +3,32 @@ import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import MaterialIcon from "../components/MaterialIcon";
+import Price from "../components/Price";
 
 const LocationDetails = () => {
     const { id } = useParams();
-    const [location, setLocation] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [selectedImage, setSelectedImage] = useState("");
+    const [location, setLocation] = useState(() => (
+        api.peekCache(`/locations/${id}`) ||
+        api.peekCache("/locations")?.find((item) => item._id === id) ||
+        null
+    ));
+    const [loading, setLoading] = useState(() => !(
+        api.peekCache(`/locations/${id}`) ||
+        api.peekCache("/locations")?.some((item) => item._id === id)
+    ));
     const { userInfo, setUserInfo } = useAuth();
 
     const fetchLocation = useCallback(async () => {
-        setLoading(true);
+        const cached = api.peekCache(`/locations/${id}`) || api.peekCache("/locations")?.find((item) => item._id === id);
+        if (cached) {
+            setLocation((prev) => prev || cached);
+            setLoading(false);
+        } else {
+            setLoading(true);
+        }
         try {
             const { data } = await api.get(`/locations/${id}`);
             setLocation(data);
-            setSelectedImage(data.image);
         } finally {
             setLoading(false);
         }
@@ -74,19 +86,7 @@ const LocationDetails = () => {
                 </div>
                 <div className="details-page details-page-light">
                     <div className="gallery-panel">
-                        <img src={selectedImage || location.image} alt={location.title} className="details-image" />
-                        <div className="thumb-grid">
-                            {gallery.map((image) => (
-                                <button
-                                    type="button"
-                                    key={image}
-                                    className={`thumb-button ${selectedImage === image ? "thumb-button-active" : ""}`}
-                                    onClick={() => setSelectedImage(image)}
-                                >
-                                    <img src={image} alt={location.title} />
-                                </button>
-                            ))}
-                        </div>
+                        <img src={location.image || gallery[0]} alt={location.title} className="details-image" />
                     </div>
                     <div className="details-panel details-panel-light">
                         <div className="card-topline">
@@ -103,7 +103,7 @@ const LocationDetails = () => {
                         <div className="details-stats details-stats-light">
                             <div className="stat-box stat-box-light">
                                 <span>Starting from</span>
-                                <strong>${location.priceFrom}</strong>
+                                <strong><Price amount={location.priceFrom} /></strong>
                             </div>
                             <div className="stat-box stat-box-light">
                                 <span>Photos</span>

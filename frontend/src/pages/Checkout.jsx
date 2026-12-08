@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import api from "../api/axios";
+import Price from "../components/Price";
 
 const formatCardNumber = (value) =>
     value
@@ -218,11 +219,11 @@ const Checkout = () => {
                             <p><strong>Destination</strong> {tour.location?.title || "Tour"}</p>
                             <p><strong>Travelers</strong> {travelers}</p>
                             <p><strong>Travel date</strong> {travelDate ? new Date(travelDate).toLocaleDateString() : "TBD"}</p>
-                            <p><strong>Price per traveler</strong> ${tour.price}</p>
+                            <p><strong>Price per traveler</strong> <Price amount={tour.price} /></p>
                         </div>
                         <div className="payment-box">
                             <strong>Total</strong>
-                            <span>${total}</span>
+                            <span><Price amount={total} /></span>
                         </div>
                         <Link to={`/tours/${tour._id}`} className="btn btn-secondary checkout-back-link">
                             Back to Tour

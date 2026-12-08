@@ -1,5 +1,13 @@
 const Hotel = require("../models/Hotel");
 
+const recalculateRatings = (hotel) => {
+    const reviewsCount = hotel.reviews.length;
+    hotel.reviewsCount = reviewsCount;
+    if (reviewsCount) {
+        hotel.rating = Number((hotel.reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount).toFixed(1));
+    }
+};
+
 const buildGallery = (gallery = [], image = "") => {
     const cleaned = Array.isArray(gallery) ? gallery.filter(Boolean) : [];
     if (image && !cleaned.includes(image)) cleaned.unshift(image);
@@ -48,7 +56,9 @@ const getHotels = async (req, res) => {
         priceDesc: { pricePerNight: -1 },
         ratingDesc: { rating: -1 }
     };
-    const hotels = await Hotel.find(query).sort(sorts[sort] || sorts.recommended);
+    const hotels = await Hotel.find(query)
+        .select("-gallery")
+        .sort(sorts[sort] || sorts.recommended);
     res.json(hotels);
 };
 
@@ -75,4 +85,101 @@ const deleteHotel = async (req, res) => {
     res.json({ message: "Hotel deleted" });
 };
 
-module.exports = { getHotels, getHotelById, createHotel, updateHotel, deleteHotel };
+const addHotelReview = async (req, res) => {
+    const { rating, comment = "" } = req.body;
+    const hotel = await Hotel.findById(req.params.id);
+    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+
+    const numericRating = Number(rating);
+    if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+        return res.status(400).json({ message: "Rating must be between 1 and 5" });
+    }
+
+    const existingReview = hotel.reviews.find(
+        (review) => review.user.toString() === req.user._id.toString()
+    );
+
+    if (existingReview) {
+        existingReview.rating = numericRating;
+        existingReview.comment = comment.trim();
+    } else {
+        hotel.reviews.push({
+            user: req.user._id,
+            userName: req.user.name,
+            rating: numericRating,
+            comment: comment.trim()
+        });
+    }
+
+    recalculateRatings(hotel);
+    await hotel.save();
+    res.status(201).json(hotel);
+};
+
+const updateHotelReview = async (req, res) => {
+    const { rating, comment = "" } = req.body;
+    const hotel = await Hotel.findById(req.params.id);
+    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+
+    const reviewId = req.params.reviewId;
+    const review = hotel.reviews.find((r) => r._id.toString() === reviewId);
+
+    if (!review) {
+        return res.status(404).json({ message: "Review not found" });
+    }
+
+    if (review.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to edit this review" });
+    }
+
+    if (rating !== undefined) {
+        const numericRating = Number(rating);
+        if (numericRating < 1 || numericRating > 5) {
+            return res.status(400).json({ message: "Rating must be between 1 and 5" });
+        }
+        review.rating = numericRating;
+    }
+
+    if (comment !== undefined) {
+        review.comment = comment.trim();
+    }
+
+    recalculateRatings(hotel);
+    await hotel.save();
+    res.json(hotel);
+};
+
+const deleteHotelReview = async (req, res) => {
+    const hotel = await Hotel.findById(req.params.id);
+    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+
+    const reviewId = req.params.reviewId;
+    const reviewIndex = hotel.reviews.findIndex(
+        (r) => r._id.toString() === reviewId
+    );
+
+    if (reviewIndex === -1) {
+        return res.status(404).json({ message: "Review not found" });
+    }
+
+    const review = hotel.reviews[reviewIndex];
+    if (review.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to delete this review" });
+    }
+
+    hotel.reviews.splice(reviewIndex, 1);
+    recalculateRatings(hotel);
+    await hotel.save();
+    res.json(hotel);
+};
+
+module.exports = {
+    getHotels,
+    getHotelById,
+    createHotel,
+    updateHotel,
+    deleteHotel,
+    addHotelReview,
+    updateHotelReview,
+    deleteHotelReview
+};

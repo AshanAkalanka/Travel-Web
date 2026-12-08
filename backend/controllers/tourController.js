@@ -54,7 +54,10 @@ const getTours = async (req, res) => {
         ratingDesc: { averageRating: -1 }
     };
 
-    let tours = await Tour.find(query).populate("location").sort(sortOptions[sort] || sortOptions.newest);
+    let tours = await Tour.find(query)
+        .select("-gallery")
+        .populate("location", "title city country image category")
+        .sort(sortOptions[sort] || sortOptions.newest);
 
     if (search) {
         const term = search.toLowerCase();
@@ -145,11 +148,82 @@ const addTourReview = async (req, res) => {
     res.status(201).json(populatedTour);
 };
 
+const updateTourReview = async (req, res) => {
+    const { rating, comment = "" } = req.body;
+    const tour = await Tour.findById(req.params.id);
+
+    if (!tour) {
+        return res.status(404).json({ message: "Tour not found" });
+    }
+
+    const reviewId = req.params.reviewId;
+    const review = tour.reviews.find(
+        (r) => r._id.toString() === reviewId
+    );
+
+    if (!review) {
+        return res.status(404).json({ message: "Review not found" });
+    }
+
+    if (review.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to edit this review" });
+    }
+
+    if (rating !== undefined) {
+        const numericRating = Number(rating);
+        if (numericRating < 1 || numericRating > 5) {
+            return res.status(400).json({ message: "Rating must be between 1 and 5" });
+        }
+        review.rating = numericRating;
+    }
+
+    if (comment !== undefined) {
+        review.comment = comment.trim();
+    }
+
+    recalculateRatings(tour);
+    await tour.save();
+
+    const populatedTour = await Tour.findById(tour._id).populate("location");
+    res.json(populatedTour);
+};
+
+const deleteTourReview = async (req, res) => {
+    const tour = await Tour.findById(req.params.id);
+
+    if (!tour) {
+        return res.status(404).json({ message: "Tour not found" });
+    }
+
+    const reviewId = req.params.reviewId;
+    const reviewIndex = tour.reviews.findIndex(
+        (r) => r._id.toString() === reviewId
+    );
+
+    if (reviewIndex === -1) {
+        return res.status(404).json({ message: "Review not found" });
+    }
+
+    const review = tour.reviews[reviewIndex];
+    if (review.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to delete this review" });
+    }
+
+    tour.reviews.splice(reviewIndex, 1);
+    recalculateRatings(tour);
+    await tour.save();
+
+    const populatedTour = await Tour.findById(tour._id).populate("location");
+    res.json(populatedTour);
+};
+
 module.exports = {
     getTours,
     getTourById,
     createTour,
     updateTour,
     deleteTour,
-    addTourReview
+    addTourReview,
+    updateTourReview,
+    deleteTourReview
 };

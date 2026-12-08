@@ -3,7 +3,11 @@ import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import Dropdown from "../../components/Dropdown";
+import Price from "../../components/Price";
 import FormModal from "../../components/FormModal";
+
+const durationOptions = ["1 day", "2 days / 1 night", "3 days / 2 nights", "4 days / 3 nights", "5 days / 4 nights", "7 days / 6 nights", "10 days / 9 nights", "14 days / 13 nights"];
 
 const initialForm = {
     location: "",
@@ -136,12 +140,12 @@ const ManageTours = () => {
                         
                         <div className="form-group">
                             <label>Location</label>
-                            <select required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>
+                            <Dropdown required value={form.location} name="location" ariaLabel="Location" onChange={(e) => setForm({ ...form, location: e.target.value })}>
                                 <option value="">Select Location</option>
                                 {locations.map((loc) => (
                                     <option key={loc._id} value={loc._id}>{loc.title}</option>
                                 ))}
-                            </select>
+                            </Dropdown>
                         </div>
 
                         <div className="form-group">
@@ -151,7 +155,11 @@ const ManageTours = () => {
 
                         <div className="form-group">
                             <label>Duration</label>
-                            <input required placeholder="E.g., 3 Days, 2 Nights" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
+                            <Dropdown required value={form.duration} name="duration" ariaLabel="Duration" onChange={(e) => setForm({ ...form, duration: e.target.value })}>
+                                <option value="">Select duration</option>
+                                {!durationOptions.includes(form.duration) && form.duration && <option value={form.duration}>{form.duration}</option>}
+                                {durationOptions.map((duration) => <option value={duration} key={duration}>{duration}</option>)}
+                            </Dropdown>
                         </div>
 
                         <div className="form-group">
@@ -195,7 +203,7 @@ const ManageTours = () => {
 
                         <div className="form-actions">
                             <button className="admin-primary-button" disabled={submitting}>
-                                {submitting ? "Saving..." : editId ? "Update Tour" : "Add Tour"}
+                                <MaterialIcon name="save" /> {submitting ? "Saving..." : editId ? "Save tour" : "Save tour"}
                             </button>
                         </div>
                     </form>
@@ -224,7 +232,7 @@ const ManageTours = () => {
                                     <div className="admin-record-title"><h3>{tour.title}</h3><span className="admin-record-pill">{tour.duration}</span></div>
                                     <p>{tour.location?.title || "Unassigned location"}</p>
                                     <div className="admin-record-meta admin-record-meta-tour">
-                                        <span><small>Price</small><strong>${tour.price}</strong></span>
+                                        <span><small>Price</small><strong><Price amount={tour.price} /></strong></span>
                                         <span><small>Available</small><strong>{tour.availableSlots} slots</strong></span>
                                         <span><small>Starts</small><strong>{tour.startDate ? new Date(tour.startDate).toLocaleDateString() : "Not set"}</strong></span>
                                     </div>

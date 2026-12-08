@@ -3,7 +3,11 @@ import api from "../../api/axios";
 import fileToDataUrl from "../../utils/fileToDataUrl";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import Dropdown from "../../components/Dropdown";
+import Price from "../../components/Price";
 import FormModal from "../../components/FormModal";
+
+const countryOptions = ["Sri Lanka", "India", "Japan", "Italy", "USA", "Australia", "United Kingdom", "France", "Maldives", "Indonesia"];
 
 const initialForm = {
     title: "",
@@ -129,7 +133,11 @@ const ManageLocations = () => {
                         
                         <div className="form-group">
                             <label>Country</label>
-                            <input required placeholder="E.g., Sri Lanka" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
+                            <Dropdown required value={form.country} name="country" ariaLabel="Country" onChange={(e) => setForm({ ...form, country: e.target.value })}>
+                                <option value="">Select country</option>
+                                {!countryOptions.includes(form.country) && form.country && <option value={form.country}>{form.country}</option>}
+                                {countryOptions.map((country) => <option value={country} key={country}>{country}</option>)}
+                            </Dropdown>
                         </div>
                         
                         <div className="form-group">
@@ -144,13 +152,13 @@ const ManageLocations = () => {
 
                         <div className="form-group">
                             <label>Category</label>
-                            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                            <Dropdown value={form.category} name="category" ariaLabel="Category" onChange={(e) => setForm({ ...form, category: e.target.value })}>
                                 <option value="city">City</option>
                                 <option value="beach">Beach</option>
                                 <option value="mountain">Mountain</option>
                                 <option value="adventure">Adventure</option>
                                 <option value="culture">Culture</option>
-                            </select>
+                            </Dropdown>
                         </div>
                         
                         <div className="form-group form-group-full">
@@ -179,7 +187,7 @@ const ManageLocations = () => {
                         
                         <div className="form-actions">
                             <button className="admin-primary-button" disabled={submitting}>
-                                {submitting ? "Saving..." : editId ? "Update Location" : "Add Location"}
+                                <MaterialIcon name="save" /> {submitting ? "Saving..." : editId ? "Save destination" : "Save destination"}
                             </button>
                         </div>
                     </form>
@@ -196,14 +204,14 @@ const ManageLocations = () => {
                             <MaterialIcon name="search" />
                             <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search destinations..." />
                         </label>
-                        <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} aria-label="Filter by category">
+                        <Dropdown value={categoryFilter} name="category" onChange={(event) => setCategoryFilter(event.target.value)} ariaLabel="Filter by category">
                             <option value="all">All categories</option>
                             <option value="city">City</option>
                             <option value="beach">Beach</option>
                             <option value="mountain">Mountain</option>
                             <option value="adventure">Adventure</option>
                             <option value="culture">Culture</option>
-                        </select>
+                        </Dropdown>
                     </div>
 
                     <div className="admin-record-list">
@@ -216,7 +224,7 @@ const ManageLocations = () => {
                                     <div className="admin-record-title"><h3>{loc.title}</h3><span className="admin-record-pill">{loc.category}</span></div>
                                     <p>{loc.city}, {loc.country}</p>
                                     <div className="admin-record-meta">
-                                        <span><small>Starting from</small><strong>${loc.priceFrom}</strong></span>
+                                        <span><small>Starting from</small><strong><Price amount={loc.priceFrom} /></strong></span>
                                         <span><small>Status</small><strong className="admin-published-state"><i /> Published</strong></span>
                                     </div>
                                 </div>

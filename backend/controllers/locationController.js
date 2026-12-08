@@ -51,7 +51,9 @@ const getLocations = async (req, res) => {
         titleAsc: { title: 1 }
     };
 
-    const locations = await Location.find(query).sort(sortOptions[sort] || sortOptions.newest);
+    const locations = await Location.find(query)
+        .select("-gallery")
+        .sort(sortOptions[sort] || sortOptions.newest);
     res.json(locations);
 };
 

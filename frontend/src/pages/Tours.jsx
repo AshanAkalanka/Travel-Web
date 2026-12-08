@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import TourCard from "../components/TourCard";
+import Dropdown from "../components/Dropdown";
 
 const initialFilters = {
     search: "",
@@ -15,35 +16,49 @@ const initialFilters = {
 
 const Tours = () => {
     const [searchParams] = useSearchParams();
-    const [tours, setTours] = useState([]);
-    const [locations, setLocations] = useState([]);
     const [filters, setFilters] = useState(() => ({
         ...initialFilters,
         search: searchParams.get("search") || "",
         startDate: searchParams.get("startDate") || ""
     }));
-    const [loading, setLoading] = useState(true);
+    const [tours, setTours] = useState(() => api.peekCache("/tours?sort=newest") || api.peekCache("/tours") || []);
+    const [locations, setLocations] = useState(() => api.peekCache("/locations") || []);
+    const [loading, setLoading] = useState(() => !(api.peekCache("/tours?sort=newest") || api.peekCache("/tours")));
+
+    useEffect(() => {
+        let active = true;
+        api.get("/locations").then((res) => {
+            if (active) setLocations(res.data);
+        });
+        return () => { active = false; };
+    }, []);
 
     const fetchTours = useCallback(async () => {
-        setLoading(true);
+        const params = new URLSearchParams();
+        Object.entries(filters).forEach(([key, value]) => {
+            if (value) params.set(key, value);
+        });
+        const url = `/tours?${params.toString()}`;
+        const cached = api.peekCache(url);
+        if (cached) {
+            setTours(cached);
+            setLoading(false);
+            return;
+        }
+        setLoading((prev) => prev && tours.length === 0);
         try {
-            const params = new URLSearchParams();
-            Object.entries(filters).forEach(([key, value]) => {
-                if (value) params.set(key, value);
-            });
-            const [toursRes, locationsRes] = await Promise.all([
-                api.get(`/tours?${params.toString()}`),
-                api.get("/locations")
-            ]);
+            const toursRes = await api.get(url);
             setTours(toursRes.data);
-            setLocations(locationsRes.data);
         } finally {
             setLoading(false);
         }
-    }, [filters]);
+    }, [filters, tours.length]);
 
     useEffect(() => {
-        fetchTours();
+        const timer = setTimeout(() => {
+            fetchTours();
+        }, 120);
+        return () => clearTimeout(timer);
     }, [fetchTours]);
 
     const updateFilter = (field) => (e) => {
@@ -71,14 +86,20 @@ const Tours = () => {
                             value={filters.search}
                             onChange={updateFilter("search")}
                         />
-                        <select aria-label="Tour location" value={filters.location} onChange={updateFilter("location")}>
-                            <option value="">All Locations</option>
-                            {locations.map((location) => (
-                                <option key={location._id} value={location._id}>
-                                    {location.title}
-                                </option>
-                            ))}
-                        </select>
+                        <Dropdown
+                            ariaLabel="Tour location"
+                            value={filters.location}
+                            onChange={updateFilter("location")}
+                            name="location"
+                            placeholder="All Locations"
+                            options={[
+                                { value: "", label: "All Locations" },
+                                ...locations.map((location) => ({
+                                    value: location._id,
+                                    label: location.title
+                                }))
+                            ]}
+                        />
                         <input aria-label="Tour start date" type="date" value={filters.startDate} onChange={updateFilter("startDate")} />
                         <input
                             type="number"
@@ -94,19 +115,32 @@ const Tours = () => {
                             value={filters.maxPrice}
                             onChange={updateFilter("maxPrice")}
                         />
-                        <select aria-label="Minimum rating" value={filters.minRating} onChange={updateFilter("minRating")}>
-                            <option value="">All Ratings</option>
-                            <option value="4">4+ Stars</option>
-                            <option value="3">3+ Stars</option>
-                            <option value="2">2+ Stars</option>
-                        </select>
-                        <select aria-label="Sort tours" value={filters.sort} onChange={updateFilter("sort")}>
-                            <option value="newest">Newest</option>
-                            <option value="dateAsc">Nearest Date</option>
-                            <option value="priceAsc">Price: low to high</option>
-                            <option value="priceDesc">Price: high to low</option>
-                            <option value="ratingDesc">Top Rated</option>
-                        </select>
+                        <Dropdown
+                            ariaLabel="Minimum rating"
+                            value={filters.minRating}
+                            onChange={updateFilter("minRating")}
+                            name="minRating"
+                            placeholder="All Ratings"
+                            options={[
+                                { value: "", label: "All Ratings" },
+                                { value: "4", label: "4+ Stars" },
+                                { value: "3", label: "3+ Stars" },
+                                { value: "2", label: "2+ Stars" }
+                            ]}
+                        />
+                        <Dropdown
+                            ariaLabel="Sort tours"
+                            value={filters.sort}
+                            onChange={updateFilter("sort")}
+                            name="sort"
+                            options={[
+                                { value: "newest", label: "Newest" },
+                                { value: "dateAsc", label: "Nearest Date" },
+                                { value: "priceAsc", label: "Price: low to high" },
+                                { value: "priceDesc", label: "Price: high to low" },
+                                { value: "ratingDesc", label: "Top Rated" }
+                            ]}
+                        />
                         <button type="button" className="btn" onClick={fetchTours}>Search</button>
                     </div>
                 </div>

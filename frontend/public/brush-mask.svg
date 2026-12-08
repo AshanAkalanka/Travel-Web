@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" preserveAspectRatio="none">
+  <defs>
+    <filter id="paint-edge" x="-12%" y="-16%" width="124%" height="132%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.025" numOctaves="3" seed="19" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="58" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <path
+    fill="#fff"
+    filter="url(#paint-edge)"
+    d="M73 76C180 32 303 59 412 39c129-24 279 18 401 6 89-9 137 37 129 115-9 89 7 173-5 262-12 93 30 193-42 257-66 58-166 25-250 35-110 13-222-10-331 8-89 15-207 12-248-69-37-73 2-164-10-245-15-102-62-279 17-332Z"
+  />
+</svg>

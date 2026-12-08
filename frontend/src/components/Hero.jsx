@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Dropdown from "./Dropdown";
 import image14 from "../assets/image14.jpg";
 
 const Hero = () => {
@@ -45,13 +46,19 @@ const Hero = () => {
                     </label>
                     <label className="travel-search-field">
                         <span>Travelers</span>
-                        <select value={travelers} onChange={(event) => setTravelers(event.target.value)}>
-                            <option value="1">1 Traveler</option>
-                            <option value="2">2 Travelers</option>
-                            <option value="3">3 Travelers</option>
-                            <option value="4">4 Travelers</option>
-                            <option value="5">5+ Travelers</option>
-                        </select>
+                        <Dropdown
+                            value={travelers}
+                            onChange={(event) => setTravelers(event.target.value)}
+                            name="travelers"
+                            ariaLabel="Select travelers"
+                            options={[
+                                { value: "1", label: "1 Traveler" },
+                                { value: "2", label: "2 Travelers" },
+                                { value: "3", label: "3 Travelers" },
+                                { value: "4", label: "4 Travelers" },
+                                { value: "5", label: "5+ Travelers" }
+                            ]}
+                        />
                     </label>
                     <button className="travel-search-button" type="submit">
                         <span aria-hidden="true">⌕</span> Search

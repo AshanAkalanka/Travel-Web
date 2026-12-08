@@ -3,6 +3,7 @@ import api from "../api/axios";
 import useAuth from "../context/useAuth";
 import RatingStars from "./RatingStars";
 import MaterialIcon from "./MaterialIcon";
+import Price from "./Price";
 
 const TourCard = ({ tour }) => {
     const { userInfo, setUserInfo } = useAuth();
@@ -41,6 +42,8 @@ const TourCard = ({ tour }) => {
                     src={tour.image || tour.location?.image}
                     alt={tour.title}
                     className="card-image"
+                    loading="lazy"
+                    decoding="async"
                 />
                 <span className="tour-duration-badge"><MaterialIcon name="calendar_month" /> {tour.duration || "Multi-day"}</span>
             </Link>
@@ -52,7 +55,7 @@ const TourCard = ({ tour }) => {
                     <span>{dateLabel}</span>
                 </div>
                 <div className="card-footer">
-                    <p className="price price-dark"><strong>${tour.price}</strong> <span>/ person</span></p>
+                    <p className="price price-dark"><strong><Price amount={tour.price} /></strong> <span>/ person</span></p>
                     <span className="tour-slots">{tour.availableSlots} spots left</span>
                 </div>
             </div>

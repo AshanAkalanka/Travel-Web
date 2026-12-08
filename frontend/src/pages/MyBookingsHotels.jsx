@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import MaterialIcon from "../components/MaterialIcon";
+import Price from "../components/Price";
 
 const MyBookingsHotels = () => {
     const [bookings, setBookings] = useState([]);
@@ -42,7 +43,7 @@ const MyBookingsHotels = () => {
             return <article className={`booking-trip-card booking-trip-${booking.status}`} key={`${booking.bookingType}-${booking._id}`}>
                 <div className="booking-trip-image">{image ? <img src={image} alt={title || "Booked trip"} /> : <div className="booking-image-fallback">TravelGo</div>}<span className={`status-badge status-${booking.status}`}>{booking.status}</span><span className="booking-type-badge"><MaterialIcon name={isHotel ? "hotel" : "luggage"} /> {isHotel ? "Hotel" : "Tour"}</span></div>
                 <div className="booking-trip-content"><div className="booking-trip-heading"><div><span className="booking-location"><MaterialIcon name="location_on" /> {location}</span><h3>{title || "TravelGo experience"}</h3></div><span className="booking-reference">{booking.paymentReference || "Reference pending"}</span></div>
-                    <div className="booking-detail-grid"><div><span>{isHotel ? "Check in" : "Travel date"}</span><strong>{formatDate(isHotel ? booking.checkIn : booking.travelDate)}</strong></div><div><span>{isHotel ? "Stay details" : "Travelers"}</span><strong>{isHotel ? `${booking.nights} nights · ${booking.rooms} room${booking.rooms === 1 ? "" : "s"}` : `${booking.travelers} ${booking.travelers === 1 ? "person" : "people"}`}</strong></div><div><span>Total paid</span><strong>${booking.totalPrice}</strong></div></div>
+                    <div className="booking-detail-grid"><div><span>{isHotel ? "Check in" : "Travel date"}</span><strong>{formatDate(isHotel ? booking.checkIn : booking.travelDate)}</strong></div><div><span>{isHotel ? "Stay details" : "Travelers"}</span><strong>{isHotel ? `${booking.nights} nights · ${booking.rooms} room${booking.rooms === 1 ? "" : "s"}` : `${booking.travelers} ${booking.travelers === 1 ? "person" : "people"}`}</strong></div><div><span>Total paid</span><strong><Price amount={booking.totalPrice} /></strong></div></div>
                     <div className="booking-trip-footer"><div className="booking-payment-method"><span className="booking-card-icon"><MaterialIcon name="payments" /></span><p><strong>{booking.paymentCard?.brand || "Card"} •••• {booking.paymentCard?.last4 || "----"}</strong><span className={`payment-state payment-${booking.paymentStatus}`}>{booking.paymentStatus}</span></p></div><div className="booking-actions">{!isHotel && booking.tour?._id && <Link to={`/tours/${booking.tour._id}`} className="booking-view-link">View tour</Link>}{isHotel && booking.hotel?._id && <Link to={`/hotels/${booking.hotel._id}`} className="booking-view-link">View hotel</Link>}{booking.status !== "cancelled" && <button type="button" className="booking-cancel-button" onClick={() => cancelBooking(booking)}>Cancel booking</button>}</div></div>
                 </div>
             </article>;

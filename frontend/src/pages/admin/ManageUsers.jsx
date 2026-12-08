@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import api from "../../api/axios";
 import AdminShell, { AdminIcon } from "../../components/AdminShell";
 import MaterialIcon from "../../components/MaterialIcon";
+import Dropdown from "../../components/Dropdown";
 
 const ManageUsers = () => {
     const [users, setUsers] = useState([]);
@@ -50,9 +51,9 @@ const ManageUsers = () => {
             actions={<span className="admin-header-count"><strong>{users.length}</strong> accounts</span>}
         >
             <div className="admin-user-metrics">
-                <article><span className="admin-user-metric-icon"><AdminIcon name="users" /></span><div><small>Total accounts</small><strong>{users.length}</strong></div></article>
-                <article><span className="admin-user-metric-icon admin-user-metric-admin"><AdminIcon name="shield" /></span><div><small>Administrators</small><strong>{adminCount}</strong></div></article>
-                <article><span className="admin-user-metric-icon admin-user-metric-traveler"><AdminIcon name="locations" /></span><div><small>Travelers</small><strong>{users.length - adminCount}</strong></div></article>
+                <article><div><small>Total accounts</small><strong>{users.length}</strong></div><span className="admin-user-metric-icon"><AdminIcon name="users" /></span></article>
+                <article><div><small>Administrators</small><strong>{adminCount}</strong></div><span className="admin-user-metric-icon admin-user-metric-admin"><AdminIcon name="shield" /></span></article>
+                <article><div><small>Travelers</small><strong>{users.length - adminCount}</strong></div><span className="admin-user-metric-icon admin-user-metric-traveler"><AdminIcon name="locations" /></span></article>
             </div>
 
             <section className="admin-panel admin-users-panel">
@@ -63,11 +64,11 @@ const ManageUsers = () => {
                             <MaterialIcon name="search" />
                             <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search name or email..." />
                         </label>
-                        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} aria-label="Filter users by role">
+                        <Dropdown value={roleFilter} name="roleFilter" onChange={(event) => setRoleFilter(event.target.value)} ariaLabel="Filter users by role">
                             <option value="all">All roles</option>
                             <option value="user">Travelers</option>
                             <option value="admin">Administrators</option>
-                        </select>
+                        </Dropdown>
                     </div>
                 </div>
 

@@ -34,7 +34,7 @@ const Contact = () => {
                         recommendations, booking inquiries, and everything in between. We value every traveler and 
                         strive to respond promptly.
                     </p>
-                    <div className="contact-divider">/</div>
+                    <div className="contact-divider">↓</div>
                     <p className="contact-form-intro">
                         Write to us at <strong>hello@travelgo.com</strong> or simply fill this form<br />
                         and we'll get back to you shortly:

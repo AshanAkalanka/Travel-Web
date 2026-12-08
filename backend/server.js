@@ -41,6 +41,44 @@ app.use("/api/bookings", require("./routes/bookingRoutes"));
 app.use("/api/hotels", require("./routes/hotelRoutes"));
 app.use("/api/hotel-bookings", require("./routes/hotelBookingRoutes"));
 
+app.get("/api/proxy-image", (req, res) => {
+    const rawUrl = req.query.url;
+    if (!rawUrl) return res.status(400).send("url query param required");
+    try {
+        const https = require("https");
+        const http = require("http");
+        const fetchImage = (destUrl, redirects = 0) => {
+            if (redirects > 3) return res.status(502).send("Too many redirects");
+            const parsedDest = new URL(destUrl);
+            const client = parsedDest.protocol === "https:" ? https : http;
+
+            client.get(destUrl, {
+                headers: {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+                }
+            }, (remoteRes) => {
+                if (remoteRes.statusCode >= 300 && remoteRes.statusCode < 400 && remoteRes.headers.location) {
+                    const nextUrl = new URL(remoteRes.headers.location, destUrl).href;
+                    return fetchImage(nextUrl, redirects + 1);
+                }
+                if (remoteRes.statusCode !== 200) {
+                    return res.status(remoteRes.statusCode).send("Failed to fetch image");
+                }
+                res.setHeader("Content-Type", remoteRes.headers["content-type"] || "image/jpeg");
+                res.setHeader("Cache-Control", "public, max-age=86400");
+                remoteRes.pipe(res);
+            }).on("error", (err) => {
+                res.status(502).send("Proxy error: " + err.message);
+            });
+        };
+
+        fetchImage(rawUrl);
+    } catch (e) {
+        res.status(400).send("Invalid URL: " + e.message);
+    }
+});
+
 app.get("/", (req, res) => {
     res.send("Travel website API is running");
 });
