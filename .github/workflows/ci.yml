@@ -25,7 +25,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Syntax check backend JavaScript
         run: find . -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
@@ -48,7 +48,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run ESLint
         continue-on-error: true
